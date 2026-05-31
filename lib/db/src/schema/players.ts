@@ -19,6 +19,8 @@ export const playersTable = pgTable("players", {
   lastSalaryAt: timestamp("last_salary_at"),
   lastStolenBy: integer("last_stolen_by"),
   hasBankAccount: boolean("has_bank_account").notNull().default(false),
+  lastActiveAt: timestamp("last_active_at"),
+  hackerSuperStealsUsed: integer("hacker_super_steals_used").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

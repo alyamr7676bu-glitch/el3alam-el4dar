@@ -34,6 +34,10 @@ export interface Player {
   /** @nullable */
   lastSalaryAt: string | null;
   hasBankAccount: boolean;
+  isOnline: boolean;
+  hackerSuperStealsUsed: number;
+  /** @nullable */
+  bankPassword?: string | null;
   investments?: PlayerInvestment[];
 }
 
@@ -138,6 +142,7 @@ export interface CourtInput {
 
 export interface BankOpenInput {
   playerId: number;
+  password?: string;
 }
 
 export interface BankInput {
@@ -162,15 +167,34 @@ export interface ChatMessage {
   username: string;
   message: string;
   createdAt: string;
+  /** @nullable */
+  imageUrl?: string | null;
 }
 
 export interface SendChatInput {
   playerId: number;
+  message: string;
+  imageUrl?: string;
+}
+
+export interface HackerSuperStealInput {
+  attackerId: number;
+  targetId: number;
+}
+
+export interface HackerBankHintInput {
+  attackerId: number;
+  targetId: number;
+}
+
+export interface HackerBankHackInput {
+  attackerId: number;
+  targetId: number;
   /**
      * @minLength 1
      * @maxLength 200
      */
-  message: string;
+  guessPassword: string;
 }
 
 export interface PrivateMessage {

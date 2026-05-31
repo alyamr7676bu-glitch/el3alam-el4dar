@@ -43,6 +43,9 @@ export const JoinGameResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -85,6 +88,9 @@ export const RegisterPlayerResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -124,6 +130,9 @@ export const LoginPlayerResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -159,6 +168,9 @@ export const GetPlayerResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -186,6 +198,9 @@ export const ListPlayersResponseItem = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -222,6 +237,9 @@ export const StealFromPlayerResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -261,6 +279,9 @@ export const FileCourtResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -277,7 +298,8 @@ export const FileCourtResponse = zod.object({
  * @summary Open a bank account (one-time fee)
  */
 export const BankOpenBody = zod.object({
-  "playerId": zod.number()
+  "playerId": zod.number(),
+  "password": zod.string().optional()
 })
 
 export const BankOpenResponse = zod.object({
@@ -299,6 +321,9 @@ export const BankOpenResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -338,6 +363,9 @@ export const BankDepositResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -377,6 +405,9 @@ export const BankWithdrawResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -416,6 +447,9 @@ export const TradeResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -456,6 +490,9 @@ export const BuyInvestmentResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -496,6 +533,9 @@ export const SellInvestmentResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -534,6 +574,9 @@ export const BuyHackerResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -572,6 +615,140 @@ export const BuyProtectionResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Hacker super steal (25% of target cash)
+ */
+export const HackerSuperStealBody = zod.object({
+  "attackerId": zod.number(),
+  "targetId": zod.number()
+})
+
+export const HackerSuperStealResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Get AI hint for target bank password
+ */
+export const HackerBankHintBody = zod.object({
+  "attackerId": zod.number(),
+  "targetId": zod.number()
+})
+
+export const HackerBankHintResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Hack bank by guessing password
+ */
+export const hackerBankHackBodyGuessPasswordMax = 200;
+
+
+
+export const HackerBankHackBody = zod.object({
+  "attackerId": zod.number(),
+  "targetId": zod.number(),
+  "guessPassword": zod.string().min(1).max(hackerBankHackBodyGuessPasswordMax)
+})
+
+export const HackerBankHackResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -592,7 +769,8 @@ export const GetChatMessagesResponseItem = zod.object({
   "playerId": zod.number(),
   "username": zod.string(),
   "message": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "imageUrl": zod.string().nullish()
 })
 export const GetChatMessagesResponse = zod.array(GetChatMessagesResponseItem)
 
@@ -600,13 +778,10 @@ export const GetChatMessagesResponse = zod.array(GetChatMessagesResponseItem)
 /**
  * @summary Send a chat message
  */
-export const sendChatMessageBodyMessageMax = 200;
-
-
-
 export const SendChatMessageBody = zod.object({
   "playerId": zod.number(),
-  "message": zod.string().min(1).max(sendChatMessageBodyMessageMax)
+  "message": zod.string(),
+  "imageUrl": zod.string().optional()
 })
 
 export const SendChatMessageResponse = zod.object({
@@ -614,7 +789,8 @@ export const SendChatMessageResponse = zod.object({
   "playerId": zod.number(),
   "username": zod.string(),
   "message": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "imageUrl": zod.string().nullish()
 })
 
 
@@ -659,6 +835,9 @@ export const AdminGiveMoneyResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -701,6 +880,9 @@ export const AdminAddMarketItemResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -740,6 +922,9 @@ export const AdminRemoveMarketItemResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -780,6 +965,9 @@ export const AdminSetPriceResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -819,6 +1007,9 @@ export const AdminResetPlayerResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -859,6 +1050,9 @@ export const AdminSetXpResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -893,13 +1087,10 @@ export const GetPrivateChatResponse = zod.array(GetPrivateChatResponseItem)
 /**
  * @summary Player sends message to admin
  */
-export const sendPrivateChatMessageBodyMessageMax = 200;
-
-
-
 export const SendPrivateChatMessageBody = zod.object({
   "playerId": zod.number(),
-  "message": zod.string().min(1).max(sendPrivateChatMessageBodyMessageMax)
+  "message": zod.string(),
+  "imageUrl": zod.string().optional()
 })
 
 export const SendPrivateChatMessageResponse = zod.object({
@@ -1008,7 +1199,8 @@ export const AdminBroadcastResponse = zod.object({
   "playerId": zod.number(),
   "username": zod.string(),
   "message": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "imageUrl": zod.string().nullish()
 })
 
 
@@ -1088,6 +1280,9 @@ export const AdminEndCompetitionResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -1127,6 +1322,9 @@ export const AdminDeleteCompetitionResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),
@@ -1165,6 +1363,9 @@ export const ClaimSalaryResponse = zod.object({
   "stealsUsedToday": zod.number(),
   "lastSalaryAt": zod.string().nullable(),
   "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
   "investments": zod.array(zod.object({
   "assetKey": zod.string(),
   "quantity": zod.number(),

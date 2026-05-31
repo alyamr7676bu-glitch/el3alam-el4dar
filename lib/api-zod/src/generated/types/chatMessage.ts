@@ -12,4 +12,6 @@ export interface ChatMessage {
   username: string;
   message: string;
   createdAt: string;
+  /** @nullable */
+  imageUrl?: string | null;
 }

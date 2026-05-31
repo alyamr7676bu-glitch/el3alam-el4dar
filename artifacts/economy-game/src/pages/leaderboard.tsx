@@ -2,7 +2,7 @@ import { useListPlayers } from "@workspace/api-client-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Swords, ShieldAlert, EyeOff } from "lucide-react";
+import { Trophy, Swords, ShieldAlert, EyeOff, Circle } from "lucide-react";
 
 export default function LeaderboardPage() {
   const { data: players, isLoading } = useListPlayers({
@@ -45,6 +45,7 @@ export default function LeaderboardPage() {
               <div className="flex-1 px-4">
                 <div className="flex items-center gap-2 mb-1">
                   <h3 className="font-bold text-lg">{player.username}</h3>
+                  <Circle className={`w-2 h-2 rounded-full ${player.isOnline ? "fill-green-500 text-green-500" : "fill-gray-500 text-gray-500"}`} />
                   {player.hasHacker && <Swords className="w-4 h-4 text-purple-500" />}
                   {player.protectionUntil && new Date(player.protectionUntil) > new Date() && (
                     <ShieldAlert className="w-4 h-4 text-blue-500" />
@@ -53,6 +54,11 @@ export default function LeaderboardPage() {
                 <div className="flex gap-2 text-xs">
                   <Badge variant="outline" className="text-muted-foreground">مستوى {player.level}</Badge>
                   <Badge variant="secondary" className="bg-secondary/10 text-secondary-foreground">{player.job}</Badge>
+                  {player.isOnline ? (
+                    <Badge className="bg-green-500/10 text-green-400 border-green-500/20 text-[10px]">متصل</Badge>
+                  ) : (
+                    <Badge className="bg-gray-500/10 text-gray-400 border-gray-500/20 text-[10px]">غير متصل</Badge>
+                  )}
                 </div>
               </div>
 

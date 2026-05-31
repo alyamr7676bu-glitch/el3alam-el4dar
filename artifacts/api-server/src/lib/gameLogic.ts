@@ -32,8 +32,8 @@ export function getLevelFromXP(xp: number): number {
 }
 
 export const MARKET_ASSETS = [
-  { key: "bicycle",     name: "عجلة",       emoji: "🚲", basePrice: 150  },
-  { key: "phone",       name: "هاتف",       emoji: "📱", basePrice: 150  },
+  { key: "bicycle",     name: "عجلة",       emoji: "🚲", basePrice: 100  },
+  { key: "phone",       name: "هاتف",       emoji: "📱", basePrice: 100  },
   { key: "console",     name: "جهاز ألعاب", emoji: "🎮", basePrice: 200  },
   { key: "car",         name: "سيارة",      emoji: "🚗", basePrice: 500  },
   { key: "gold",        name: "ذهب",        emoji: "🪙", basePrice: 800  },

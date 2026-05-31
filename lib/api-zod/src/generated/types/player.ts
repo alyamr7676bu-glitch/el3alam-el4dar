@@ -26,5 +26,9 @@ export interface Player {
   /** @nullable */
   lastSalaryAt: string | null;
   hasBankAccount: boolean;
+  isOnline: boolean;
+  hackerSuperStealsUsed: number;
+  /** @nullable */
+  bankPassword?: string | null;
   investments?: PlayerInvestment[];
 }

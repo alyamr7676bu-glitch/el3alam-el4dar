@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { useGetChatMessages, useSendChatMessage, useSendPrivateChatMessage, useGetPrivateChat } from "@workspace/api-client-react";
+import { useGetChatMessages, useSendChatMessage, useSendPrivateChatMessage, useGetPrivateChat, useListPlayers } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Send, MessageCircle, MessageSquare } from "lucide-react";
+import { Send, MessageCircle, MessageSquare, Image, Circle } from "lucide-react";
 
 type Tab = "general" | "admin";
 
@@ -43,19 +43,29 @@ export default function ChatPage() {
 
 function GeneralChat({ playerId }: { playerId: number }) {
   const [text, setText] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const { data: messages = [], refetch } = useGetChatMessages({ query: { refetchInterval: 3000 } as any });
+  const { data: players = [] } = useListPlayers({ query: { refetchInterval: 10000 } as any });
   const send = useSendChatMessage();
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim() || !playerId) return;
-    send.mutate({ data: { playerId, message: text.trim() } }, { onSuccess: () => { setText(""); refetch(); } });
+    if (!text.trim() && !imageUrl.trim()) return;
+    if (!playerId) return;
+    const payload: any = { data: { playerId, message: text.trim() } };
+    if (imageUrl.trim()) payload.data.imageUrl = imageUrl.trim();
+    send.mutate(payload, { onSuccess: () => { setText(""); setImageUrl(""); refetch(); } });
   };
 
   const fmt = (iso: string) => new Date(iso).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+  const isOnline = (pid: number) => {
+    const p = players.find((pl: any) => pl.id === pid);
+    return !!p?.isOnline;
+  };
 
   return (
     <>
@@ -69,21 +79,35 @@ function GeneralChat({ playerId }: { playerId: number }) {
         {messages.map((m) => {
           const isMe = m.playerId === playerId;
           const isAdmin = m.playerId === 0;
+          const online = isOnline(m.playerId);
           return (
             <div key={m.id} className={`flex gap-2 items-end ${isMe ? "flex-row-reverse" : "flex-row"}`}>
-              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+              <div className={`relative w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
                 isAdmin ? "bg-yellow-500/20 text-yellow-400" : isMe ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
               }`}>
                 {isAdmin ? "م" : m.username[0]?.toUpperCase()}
+                {!isAdmin && !isMe && (
+                  <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-background ${online ? "bg-green-500" : "bg-gray-500"}`} />
+                )}
               </div>
               <div className={`max-w-[75%] flex flex-col gap-0.5 ${isMe ? "items-end" : "items-start"}`}>
-                {!isMe && <span className={`text-[10px] px-1 ${isAdmin ? "text-yellow-400 font-bold" : "text-muted-foreground"}`}>{m.username}</span>}
+                {!isMe && (
+                  <span className={`text-[10px] px-1 flex items-center gap-1 ${isAdmin ? "text-yellow-400 font-bold" : "text-muted-foreground"}`}>
+                    {m.username}
+                    {!isAdmin && (
+                      <Circle className={`w-1.5 h-1.5 rounded-full ${online ? "fill-green-500 text-green-500" : "fill-gray-500 text-gray-500"}`} />
+                    )}
+                  </span>
+                )}
                 <div className={`px-3 py-2 rounded-2xl text-sm leading-snug whitespace-pre-line ${
                   isAdmin ? "bg-yellow-500/10 border border-yellow-500/30 text-yellow-100 rounded-br-2xl rounded-bl-sm" :
                   isMe ? "bg-primary text-primary-foreground rounded-bl-2xl rounded-br-sm" :
                   "bg-card border border-border/50 rounded-br-2xl rounded-bl-sm"
                 }`}>
-                  {m.message}
+                  {m.message && <p>{m.message}</p>}
+                  {m.imageUrl && (
+                    <img src={m.imageUrl} alt="screenshot" className="mt-1 rounded-lg max-w-[200px] max-h-[200px] object-cover" loading="lazy" />
+                  )}
                 </div>
                 <span className="text-[9px] text-muted-foreground/60 px-1">{fmt(m.createdAt)}</span>
               </div>
@@ -94,7 +118,10 @@ function GeneralChat({ playerId }: { playerId: number }) {
       </div>
       <form onSubmit={handleSend} className="flex gap-2 pt-2 border-t border-border">
         <Input value={text} onChange={e => setText(e.target.value)} placeholder="اكتب رسالتك..." maxLength={200} className="flex-1 h-10 text-sm bg-background/50" disabled={send.isPending} autoComplete="off" />
-        <Button type="submit" size="sm" className="h-10 w-10 p-0 shrink-0" disabled={send.isPending || !text.trim()}><Send className="w-4 h-4" /></Button>
+        <Input value={imageUrl} onChange={e => setImageUrl(e.target.value)} placeholder="رابط صورة" className="w-32 h-10 text-sm bg-background/50" disabled={send.isPending} autoComplete="off" />
+        <Button type="submit" size="sm" className="h-10 w-10 p-0 shrink-0" disabled={send.isPending || (!text.trim() && !imageUrl.trim())}>
+          {imageUrl.trim() ? <Image className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+        </Button>
       </form>
     </>
   );

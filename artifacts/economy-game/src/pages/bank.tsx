@@ -29,14 +29,22 @@ export default function BankPage() {
   const withdrawMutation = useBankWithdraw();
 
   const [amount, setAmount] = useState("");
+  const [password, setPassword] = useState("");
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: getGetPlayerQueryKey(playerId!) });
 
   const handleOpen = () => {
-    openMutation.mutate({ data: { playerId: playerId! } }, {
-      onSuccess: (res) => { refresh(); toast({ title: res.message }); },
-      onError: (err: any) => toast({ title: "خطأ", description: err.message, variant: "destructive" })
-    });
+    if (!password.trim() || password.trim().length < 3) {
+      toast({ title: "يجب تحديد باسورد للبنك (أقل 3 أحرف)", variant: "destructive" });
+      return;
+    }
+    openMutation.mutate(
+      { data: { playerId: playerId!, password: password.trim() } as any },
+      {
+        onSuccess: (res) => { refresh(); toast({ title: res.message }); setPassword(""); },
+        onError: (err: any) => toast({ title: "خطأ", description: err.message, variant: "destructive" })
+      }
+    );
   };
 
   const handleDeposit = () => {
@@ -81,14 +89,24 @@ export default function BankPage() {
               <li>✅ أموالك في البنك محمية من السرقة</li>
               <li>⚠️ رسوم كل عملية: <strong>$10</strong></li>
               <li>⚠️ الحد الأقصى للبنك: <strong>$1,000</strong></li>
+              <li>🔐 يجب تحديد باسورد للبنك</li>
             </ul>
             <div className="text-center text-sm text-muted-foreground">
               رصيدك الحالي: <span className="font-mono text-green-400 font-bold">${player.cash}</span>
             </div>
+            <Input
+              type="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder="باسورد البنك (أقل 3 أحرف)"
+              className="h-11 text-base bg-background/50"
+              autoComplete="new-password"
+              maxLength={20}
+            />
             <Button
               className="w-full h-12 text-base gap-2 bg-yellow-500 hover:bg-yellow-600 text-black font-bold"
               onClick={handleOpen}
-              disabled={openMutation.isPending || player.cash < 50}
+              disabled={openMutation.isPending || player.cash < 50 || !password.trim()}
             >
               <Landmark className="w-5 h-5" />
               {openMutation.isPending

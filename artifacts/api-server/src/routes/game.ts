@@ -190,8 +190,11 @@ gameRouter.post("/bank/open", async (req, res) => {
   if (player.hasBankAccount) { res.json(fail("لديك حساب بنكي بالفعل!")); return; }
   if (player.cash < BANK_OPEN_FEE) { res.json(fail(`تحتاج ${BANK_OPEN_FEE}$ لفتح حساب بنكي`)); return; }
 
+  const password = req.body.password?.trim();
+  if (!password || password.length < 3) { res.json(fail("يجب أن تحدد باسورد للبنك (أقل 3 أحرف)")); return; }
+
   await db.update(playersTable)
-    .set({ cash: player.cash - BANK_OPEN_FEE, hasBankAccount: true })
+    .set({ cash: player.cash - BANK_OPEN_FEE, hasBankAccount: true, bankPassword: password, lastActiveAt: new Date() })
     .where(eq(playersTable.id, player.id));
 
   await logEvent("bank", `${player.username} فتح حساباً بنكياً!`, player.id);
@@ -211,6 +214,9 @@ gameRouter.post("/bank/deposit", async (req, res) => {
   const player = await getPlayer(playerId);
   if (!player) { res.json(fail("لاعب غير موجود")); return; }
   if (!player.hasBankAccount) { res.json(fail("يجب فتح حساب بنكي أولاً (رسوم 50$)")); return; }
+
+  // Update activity
+  await db.update(playersTable).set({ lastActiveAt: new Date() }).where(eq(playersTable.id, playerId));
 
   const total = amount + BANK_TAX;
   if (player.cash < total) { res.json(fail(`ليس لديك ما يكفي (المبلغ + ضريبة ${BANK_TAX}$)`)); return; }
@@ -475,4 +481,148 @@ gameRouter.post("/salary", async (req, res) => {
 
   const updated = await getPlayer(player.id);
   res.json(ok(`استلمت راتبك اليومي ${job.salary}$ كـ${job.name}!`, await buildPlayerResponse(updated!)));
+});
+
+// ── Hacker super steal ────────────────────────────────────────────────────────
+
+// POST /game/hacker/super-steal
+// Hacker super steal: steals 25% of target cash, usable once per day
+// Hacker gets: 2 normal steals + 1 super steal = 3 total
+// Normal steals (1st & 2nd): STEAL_AMOUNT
+// Super steal (3rd): 25% of target cash
+
+gameRouter.post("/hacker/super-steal", async (req, res) => {
+  const { attackerId, targetId } = req.body;
+  if (!attackerId || !targetId) { res.status(400).json(fail("بيانات غير صحيحة")); return; }
+  if (attackerId === targetId) { res.json(fail("لا يمكنك سرقة نفسك")); return; }
+
+  const attacker = await getPlayer(attackerId);
+  const target   = await getPlayer(targetId);
+  if (!attacker || !target) { res.json(fail("لاعب غير موجود")); return; }
+
+  const hackerActive = !!(attacker.hackerUntil && new Date(attacker.hackerUntil) > new Date());
+  if (!hackerActive) { res.json(fail("ليس لديك هكر! اشتره من قسم الترقيات")); return; }
+
+  await resetStealsIfNewDay(attacker);
+
+  // Hacker gets 2 normal + 1 super = 3 total steals
+  const maxSteals = 3;
+  if (attacker.stealsUsedToday >= maxSteals) {
+    res.json(fail("لقد استنفذت سرقاتك اليوم"));
+    return;
+  }
+
+  // Super steal must be the 3rd steal
+  if (attacker.stealsUsedToday < 2) {
+    res.json(fail(`ليست جاهزة للسرقة الخارقة! اسرق مرة أولى (${attacker.stealsUsedToday}/2)`));
+    return;
+  }
+
+  // Check protection
+  if (target.protectionUntil && new Date(target.protectionUntil) > new Date()) {
+    await db.update(playersTable).set({ cash: attacker.cash - STEAL_AMOUNT, lastActiveAt: new Date() }).where(eq(playersTable.id, attackerId));
+    await db.update(playersTable).set({ cash: target.cash + STEAL_AMOUNT }).where(eq(playersTable.id, targetId));
+    await logEvent("protection", `${attacker.username} حاول سرقة خارقة ${target.username} لكن الحماية نجحت! خسر ${STEAL_AMOUNT}$`, attackerId);
+    const updated = await getPlayer(attackerId);
+    res.json(ok(`${target.username} محمي! دفعت ${STEAL_AMOUNT}$ كعقوبة`, await buildPlayerResponse(updated!)));
+    return;
+  }
+
+  const stolenAmount = Math.floor(target.cash * 0.25);
+  if (target.cash < stolenAmount || stolenAmount < 1) {
+    res.json(fail("الضحية ليس لديها ما يكفي من المال")); return;
+  }
+
+  const newXP = attacker.xp + STEAL_XP;
+  const newLevel = getLevelFromXP(newXP);
+
+  await db.update(playersTable)
+    .set({
+      cash: attacker.cash + stolenAmount,
+      xp: newXP,
+      level: newLevel,
+      stealsUsedToday: attacker.stealsUsedToday + 1,
+      lastStealResetAt: attacker.lastStealResetAt ?? new Date(),
+      lastActiveAt: new Date(),
+    })
+    .where(eq(playersTable.id, attackerId));
+
+  await db.update(playersTable)
+    .set({ cash: target.cash - stolenAmount, lastStolenBy: attackerId })
+    .where(eq(playersTable.id, targetId));
+
+  const updated = await getPlayer(attackerId);
+  res.json(ok(`🚀 سرقة خارقة! سرقت ${stolenAmount}$ (25%) من ${target.username} بنجاح! +${STEAL_XP} XP`, await buildPlayerResponse(updated!)));
+});
+
+// ── Hacker bank hack ────────────────────────────────────────────────────────
+
+// AI hint generator for bank password
+function generatePasswordHint(password: string): string {
+  const hints = [
+    `كلمة المرور تبدأ بحرف: "${password[0]}"`,
+    `طول كلمة المرور: ${password.length} أحرف`,
+    `آخر حرف في كلمة المرور: "${password[password.length - 1]}"`,
+    `الحرف الأول والآخر يتشابهان: ${password[0] === password[password.length - 1] ? "نعم" : "لا"}`,
+  ];
+  return hints[Math.floor(Math.random() * hints.length)];
+}
+
+// POST /game/hacker/bank-hint
+// Get AI hint for bank password
+// Hacker can see target's password hint for stealing from bank
+
+gameRouter.post("/hacker/bank-hint", async (req, res) => {
+  const { attackerId, targetId } = req.body;
+  if (!attackerId || !targetId) { res.status(400).json(fail("بيانات غير صحيحة")); return; }
+
+  const attacker = await getPlayer(attackerId);
+  const target   = await getPlayer(targetId);
+  if (!attacker || !target) { res.json(fail("لاعب غير موجود")); return; }
+
+  const hackerActive = !!(attacker.hackerUntil && new Date(attacker.hackerUntil) > new Date());
+  if (!hackerActive) { res.json(fail("ليس لديك هكر!")); return; }
+  if (!target.hasBankAccount) { res.json(fail("هذا اللاعب ليس لديه حساب بنكي")); return; }
+
+  const hint = generatePasswordHint(target.bankPassword);
+  res.json({ success: true, hint, message: `تلميح من الذكاء الاصطناعي: ${hint}` });
+});
+
+// POST /game/hacker/bank-hack
+// Hacker steals from target's bank account by guessing password
+// If guess is correct, steals 50% of bank balance
+
+gameRouter.post("/hacker/bank-hack", async (req, res) => {
+  const { attackerId, targetId, guessPassword } = req.body;
+  if (!attackerId || !targetId || !guessPassword) { res.status(400).json(fail("بيانات غير صحيحة")); return; }
+
+  const attacker = await getPlayer(attackerId);
+  const target   = await getPlayer(targetId);
+  if (!attacker || !target) { res.json(fail("لاعب غير موجود")); return; }
+
+  const hackerActive = !!(attacker.hackerUntil && new Date(attacker.hackerUntil) > new Date());
+  if (!hackerActive) { res.json(fail("ليس لديك هكر!")); return; }
+  if (!target.hasBankAccount) { res.json(fail("هذا اللاعب ليس لديه حساب بنكي")); return; }
+  if (target.bankBalance <= 0) { res.json(fail("حساب الضحية البنكي فارغ")); return; }
+
+  // Check if password is correct
+  if (guessPassword !== target.bankPassword) {
+    res.json(fail(`باسورد خاطئ! المفتاحون: طول ${target.bankPassword.length} أحرف`));
+    return;
+  }
+
+  // Success! Steal 50% of bank balance
+  const stolenAmount = Math.floor(target.bankBalance * 0.5);
+  const newBankBalance = target.bankBalance - stolenAmount;
+
+  await db.update(playersTable)
+    .set({ cash: attacker.cash + stolenAmount, lastActiveAt: new Date() })
+    .where(eq(playersTable.id, attackerId));
+
+  await db.update(playersTable)
+    .set({ bankBalance: newBankBalance })
+    .where(eq(playersTable.id, targetId));
+
+  const updated = await getPlayer(attackerId);
+  res.json(ok(`💀 تم اختراق البنك! سرقت ${stolenAmount}$ (50%) من حساب ${target.username}`, await buildPlayerResponse(updated!)));
 });

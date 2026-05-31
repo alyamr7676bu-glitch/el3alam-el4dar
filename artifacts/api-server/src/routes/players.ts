@@ -15,7 +15,7 @@ export const playersRouter = Router();
 
 async function buildPlayerResponse(
   player: typeof playersTable.$inferSelect,
-  opts: { maskBalance?: boolean } = {}
+  opts: { maskBalance?: boolean; includeBankPassword?: boolean } = {}
 ) {
   const investments = await db
     .select()
@@ -26,6 +26,7 @@ async function buildPlayerResponse(
   const job = getJobForLevel(level);
   const hackerActive = !!(player.hackerUntil && new Date(player.hackerUntil) > new Date());
   const protectionActive = !!(player.protectionUntil && new Date(player.protectionUntil) > new Date());
+  const isOnline = !!(player.lastActiveAt && new Date().getTime() - new Date(player.lastActiveAt).getTime() < 3 * 60 * 1000);
 
   return {
     id: player.id,
@@ -43,6 +44,9 @@ async function buildPlayerResponse(
     stealsUsedToday: player.stealsUsedToday,
     lastSalaryAt: player.lastSalaryAt?.toISOString() ?? null,
     hasBankAccount: player.hasBankAccount,
+    isOnline,
+    hackerSuperStealsUsed: player.hackerSuperStealsUsed,
+    bankPassword: opts.includeBankPassword ? player.bankPassword : undefined,
     investments: investments
       .filter((i) => i.quantity > 0)
       .map((i) => ({
@@ -141,6 +145,7 @@ playersRouter.post("/login", async (req, res) => {
 
 // GET /players
 playersRouter.get("/", async (_req, res) => {
+  // Update lastActiveAt for all players (mark as recently checked)
   const players = await db.select().from(playersTable).orderBy(playersTable.xp);
 
   const result = await Promise.all(players.map((p) => {
@@ -159,6 +164,9 @@ playersRouter.get("/:playerId", async (req, res) => {
     res.status(400).json({ error: "Invalid player ID" });
     return;
   }
+
+  // Update lastActiveAt
+  await db.update(playersTable).set({ lastActiveAt: new Date() }).where(eq(playersTable.id, parsed.data.playerId));
 
   const player = await db
     .select()

@@ -8,4 +8,5 @@
 
 export interface BankOpenInput {
   playerId: number;
+  password?: string;
 }

@@ -44,6 +44,9 @@ import type {
   CourtInput,
   GameEvent,
   GetPrivateChatParams,
+  HackerBankHackInput,
+  HackerBankHintInput,
+  HackerSuperStealInput,
   HealthStatus,
   InvestInput,
   JoinInput,
@@ -1223,6 +1226,219 @@ export const useBuyProtection = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getBuyProtectionMutationOptions(options));
+    }
+
+export const getHackerSuperStealUrl = () => {
+
+
+
+
+  return `/api/game/hacker/super-steal`
+}
+
+/**
+ * @summary Hacker super steal (25% of target cash)
+ */
+export const hackerSuperSteal = async (hackerSuperStealInput: HackerSuperStealInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getHackerSuperStealUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hackerSuperStealInput,)
+  }
+);}
+
+
+
+
+export const getHackerSuperStealMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hackerSuperSteal>>, TError,{data: BodyType<HackerSuperStealInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof hackerSuperSteal>>, TError,{data: BodyType<HackerSuperStealInput>}, TContext> => {
+
+const mutationKey = ['hackerSuperSteal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof hackerSuperSteal>>, {data: BodyType<HackerSuperStealInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  hackerSuperSteal(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HackerSuperStealMutationResult = NonNullable<Awaited<ReturnType<typeof hackerSuperSteal>>>
+    export type HackerSuperStealMutationBody = BodyType<HackerSuperStealInput>
+    export type HackerSuperStealMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Hacker super steal (25% of target cash)
+ */
+export const useHackerSuperSteal = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hackerSuperSteal>>, TError,{data: BodyType<HackerSuperStealInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof hackerSuperSteal>>,
+        TError,
+        {data: BodyType<HackerSuperStealInput>},
+        TContext
+      > => {
+      return useMutation(getHackerSuperStealMutationOptions(options));
+    }
+
+export const getHackerBankHintUrl = () => {
+
+
+
+
+  return `/api/game/hacker/bank-hint`
+}
+
+/**
+ * @summary Get AI hint for target bank password
+ */
+export const hackerBankHint = async (hackerBankHintInput: HackerBankHintInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getHackerBankHintUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hackerBankHintInput,)
+  }
+);}
+
+
+
+
+export const getHackerBankHintMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hackerBankHint>>, TError,{data: BodyType<HackerBankHintInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof hackerBankHint>>, TError,{data: BodyType<HackerBankHintInput>}, TContext> => {
+
+const mutationKey = ['hackerBankHint'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof hackerBankHint>>, {data: BodyType<HackerBankHintInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  hackerBankHint(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HackerBankHintMutationResult = NonNullable<Awaited<ReturnType<typeof hackerBankHint>>>
+    export type HackerBankHintMutationBody = BodyType<HackerBankHintInput>
+    export type HackerBankHintMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Get AI hint for target bank password
+ */
+export const useHackerBankHint = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hackerBankHint>>, TError,{data: BodyType<HackerBankHintInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof hackerBankHint>>,
+        TError,
+        {data: BodyType<HackerBankHintInput>},
+        TContext
+      > => {
+      return useMutation(getHackerBankHintMutationOptions(options));
+    }
+
+export const getHackerBankHackUrl = () => {
+
+
+
+
+  return `/api/game/hacker/bank-hack`
+}
+
+/**
+ * @summary Hack bank by guessing password
+ */
+export const hackerBankHack = async (hackerBankHackInput: HackerBankHackInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getHackerBankHackUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hackerBankHackInput,)
+  }
+);}
+
+
+
+
+export const getHackerBankHackMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hackerBankHack>>, TError,{data: BodyType<HackerBankHackInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof hackerBankHack>>, TError,{data: BodyType<HackerBankHackInput>}, TContext> => {
+
+const mutationKey = ['hackerBankHack'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof hackerBankHack>>, {data: BodyType<HackerBankHackInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  hackerBankHack(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HackerBankHackMutationResult = NonNullable<Awaited<ReturnType<typeof hackerBankHack>>>
+    export type HackerBankHackMutationBody = BodyType<HackerBankHackInput>
+    export type HackerBankHackMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Hack bank by guessing password
+ */
+export const useHackerBankHack = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hackerBankHack>>, TError,{data: BodyType<HackerBankHackInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof hackerBankHack>>,
+        TError,
+        {data: BodyType<HackerBankHackInput>},
+        TContext
+      > => {
+      return useMutation(getHackerBankHackMutationOptions(options));
     }
 
 export const getGetChatMessagesUrl = () => {

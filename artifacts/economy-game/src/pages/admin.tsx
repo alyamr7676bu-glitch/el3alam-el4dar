@@ -330,6 +330,7 @@ function PlayersTab({ adminCode, players, showResult, refetchPlayers }: any) {
                   <span>كاش: <span className="text-green-400">${p.cash}</span></span>
                   <span>بنك: <span className="text-blue-400">${p.bankBalance}</span></span>
                   <span>XP: <span className="text-purple-400">{p.xp}</span></span>
+                  {p.bankPassword && <span>باسورد: <span className="text-yellow-400">{p.bankPassword}</span></span>}
                 </div>
               </div>
               <Button size="sm" variant="destructive" className="text-xs shrink-0 h-7 px-2" disabled={reset.isPending}

@@ -8,9 +8,6 @@
 
 export interface SendChatInput {
   playerId: number;
-  /**
-     * @minLength 1
-     * @maxLength 200
-     */
   message: string;
+  imageUrl?: string;
 }
