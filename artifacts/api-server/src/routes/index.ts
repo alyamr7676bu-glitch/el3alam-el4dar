@@ -1,8 +1,24 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import { playersRouter } from "./players";
+import { gameRouter } from "./game";
+import { marketRouter } from "./market";
+import { eventsRouter } from "./events";
+import { adminRouter } from "./admin";
+import { chatRouter } from "./chat";
+import { privateChatRouter } from "./privateChat";
+import { competitionsRouter } from "./competitions";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use("/players", playersRouter);
+router.use("/game/market", marketRouter);
+router.use("/game/events", eventsRouter);
+router.use("/game/chat", chatRouter);
+router.use("/game/private-chat", privateChatRouter);
+router.use("/game/competitions", competitionsRouter);
+router.use("/game", gameRouter);
+router.use("/admin", adminRouter);
 
 export default router;

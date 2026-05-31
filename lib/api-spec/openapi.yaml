@@ -1,22 +1,27 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Economy Game API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: players
+    description: Player management
+  - name: game
+    description: Game actions
+  - name: admin
+    description: Admin operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +29,722 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /players/join:
+    post:
+      operationId: joinGame
+      tags: [players]
+      summary: Join or create a player session (legacy)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinInput"
+      responses:
+        "200":
+          description: Player data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /players/register:
+    post:
+      operationId: registerPlayer
+      tags: [players]
+      summary: Register a new player account with password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "200":
+          description: Player data or error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /players/login:
+    post:
+      operationId: loginPlayer
+      tags: [players]
+      summary: Login to an existing player account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Player data or error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /players/{playerId}:
+    get:
+      operationId: getPlayer
+      tags: [players]
+      summary: Get player info
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Player data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /players:
+    get:
+      operationId: listPlayers
+      tags: [players]
+      summary: List all players (leaderboard)
+      responses:
+        "200":
+          description: Players list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Player"
+
+  /game/steal:
+    post:
+      operationId: stealFromPlayer
+      tags: [game]
+      summary: Steal from another player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StealInput"
+      responses:
+        "200":
+          description: Steal result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/court:
+    post:
+      operationId: fileCourt
+      tags: [game]
+      summary: File a court case against a suspect
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourtInput"
+      responses:
+        "200":
+          description: Court result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/bank/open:
+    post:
+      operationId: bankOpen
+      tags: [game]
+      summary: Open a bank account (one-time fee)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankOpenInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/bank/deposit:
+    post:
+      operationId: bankDeposit
+      tags: [game]
+      summary: Deposit money to bank
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/bank/withdraw:
+    post:
+      operationId: bankWithdraw
+      tags: [game]
+      summary: Withdraw money from bank
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/trade:
+    post:
+      operationId: trade
+      tags: [game]
+      summary: Trade (investment gamble)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TradeInput"
+      responses:
+        "200":
+          description: Trade result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/invest/buy:
+    post:
+      operationId: buyInvestment
+      tags: [game]
+      summary: Buy an investment asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/invest/sell:
+    post:
+      operationId: sellInvestment
+      tags: [game]
+      summary: Sell an investment asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/buy-hacker:
+    post:
+      operationId: buyHacker
+      tags: [game]
+      summary: Buy hacker upgrade (3 steals/day)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerAction"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/buy-protection:
+    post:
+      operationId: buyProtection
+      tags: [game]
+      summary: Buy protection for 7 days
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerAction"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/chat:
+    get:
+      operationId: getChatMessages
+      tags: [game]
+      summary: Get recent chat messages
+      responses:
+        "200":
+          description: Chat messages list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+
+  /game/chat/send:
+    post:
+      operationId: sendChatMessage
+      tags: [game]
+      summary: Send a chat message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendChatInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Verify admin code and get admin session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Login result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResult"
+
+  /admin/give-money:
+    post:
+      operationId: adminGiveMoney
+      tags: [admin]
+      summary: Give money to a player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminGiveMoneyInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /admin/market/add:
+    post:
+      operationId: adminAddMarketItem
+      tags: [admin]
+      summary: Add a new item to the market
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminAddMarketInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /admin/market/remove:
+    post:
+      operationId: adminRemoveMarketItem
+      tags: [admin]
+      summary: Remove an item from the market
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminRemoveMarketInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /admin/set-price:
+    post:
+      operationId: adminSetPrice
+      tags: [admin]
+      summary: Set market price for an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminSetPriceInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /admin/reset-player:
+    post:
+      operationId: adminResetPlayer
+      tags: [admin]
+      summary: Reset a player's stats
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminPlayerAction"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /admin/set-xp:
+    post:
+      operationId: adminSetXp
+      tags: [admin]
+      summary: Set a player's XP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminSetXpInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/private-chat:
+    get:
+      operationId: getPrivateChat
+      tags: [game]
+      summary: Get player's private chat with admin
+      parameters:
+        - name: playerId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Private messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivateMessage"
+
+  /game/private-chat/send:
+    post:
+      operationId: sendPrivateChatMessage
+      tags: [game]
+      summary: Player sends message to admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendChatInput"
+      responses:
+        "200":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateMessage"
+
+  /game/competitions:
+    get:
+      operationId: getCompetitions
+      tags: [game]
+      summary: Get all competitions
+      responses:
+        "200":
+          description: Competitions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Competition"
+
+  /admin/private-chats:
+    get:
+      operationId: adminGetPrivateChats
+      tags: [admin]
+      summary: Admin gets all private conversations (list of players)
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Private chat summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivateChatSummary"
+
+  /admin/private-chats/conversation:
+    get:
+      operationId: adminGetPlayerChat
+      tags: [admin]
+      summary: Admin reads one player's private messages
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: playerId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Private messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivateMessage"
+
+  /admin/private-chats/reply:
+    post:
+      operationId: adminReplyPrivateChat
+      tags: [admin]
+      summary: Admin replies to a player's private message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminPrivateChatReply"
+      responses:
+        "200":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateMessage"
+
+  /admin/chat/broadcast:
+    post:
+      operationId: adminBroadcast
+      tags: [admin]
+      summary: Admin sends a message to the general chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminBroadcastInput"
+      responses:
+        "200":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /admin/competitions/create:
+    post:
+      operationId: adminCreateCompetition
+      tags: [admin]
+      summary: Admin creates a competition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCreateCompetitionInput"
+      responses:
+        "200":
+          description: Created competition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+
+  /admin/competitions:
+    get:
+      operationId: adminGetCompetitions
+      tags: [admin]
+      summary: Admin gets all competitions
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Competitions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Competition"
+
+  /admin/competitions/end:
+    post:
+      operationId: adminEndCompetition
+      tags: [admin]
+      summary: Admin ends a competition and picks a winner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminEndCompetitionInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /admin/competitions/delete:
+    post:
+      operationId: adminDeleteCompetition
+      tags: [admin]
+      summary: Admin deletes/cancels a competition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminDeleteCompetitionInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/salary:
+    post:
+      operationId: claimSalary
+      tags: [game]
+      summary: Claim daily salary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerAction"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/market:
+    get:
+      operationId: getMarket
+      tags: [game]
+      summary: Get current market prices for all investments
+      responses:
+        "200":
+          description: Market prices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketItem"
+
+  /game/events:
+    get:
+      operationId: getRecentEvents
+      tags: [game]
+      summary: Get recent game events / activity feed
+      responses:
+        "200":
+          description: Events list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GameEvent"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +752,409 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Player:
+      type: object
+      required: [id, username, cash, bankBalance, xp, level, job, salary, hasHacker, hackerUntil, protectionUntil, balanceHidden, stealsUsedToday, lastSalaryAt, hasBankAccount]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        cash:
+          type: number
+        bankBalance:
+          type: number
+        xp:
+          type: integer
+        level:
+          type: integer
+        job:
+          type: string
+        salary:
+          type: integer
+        hasHacker:
+          type: boolean
+        hackerUntil:
+          type: ["string", "null"]
+        protectionUntil:
+          type: ["string", "null"]
+        balanceHidden:
+          type: boolean
+        stealsUsedToday:
+          type: integer
+        lastSalaryAt:
+          type: ["string", "null"]
+        hasBankAccount:
+          type: boolean
+        investments:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlayerInvestment"
+
+    PlayerInvestment:
+      type: object
+      required: [assetKey, quantity, avgBuyPrice]
+      properties:
+        assetKey:
+          type: string
+        quantity:
+          type: integer
+        avgBuyPrice:
+          type: number
+
+    MarketItem:
+      type: object
+      required: [key, name, emoji, currentPrice, basePrice]
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        emoji:
+          type: string
+        currentPrice:
+          type: number
+        basePrice:
+          type: number
+
+    GameEvent:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+
+    AdminLoginInput:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+
+    AdminLoginResult:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    AdminGiveMoneyInput:
+      type: object
+      required: [code, playerId, amount]
+      properties:
+        code:
+          type: string
+        playerId:
+          type: integer
+        amount:
+          type: number
+
+    AdminAddMarketInput:
+      type: object
+      required: [code, key, name, emoji, price]
+      properties:
+        code:
+          type: string
+        key:
+          type: string
+        name:
+          type: string
+        emoji:
+          type: string
+        price:
+          type: number
+
+    AdminRemoveMarketInput:
+      type: object
+      required: [code, assetKey]
+      properties:
+        code:
+          type: string
+        assetKey:
+          type: string
+
+    AdminSetPriceInput:
+      type: object
+      required: [code, assetKey, price]
+      properties:
+        code:
+          type: string
+        assetKey:
+          type: string
+        price:
+          type: number
+
+    AdminPlayerAction:
+      type: object
+      required: [code, playerId]
+      properties:
+        code:
+          type: string
+        playerId:
+          type: integer
+
+    AdminSetXpInput:
+      type: object
+      required: [code, playerId, xp]
+      properties:
+        code:
+          type: string
+        playerId:
+          type: integer
+        xp:
+          type: integer
+
+    ActionResult:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        player:
+          $ref: "#/components/schemas/Player"
+        data:
+          type: object
+
+    JoinInput:
+      type: object
+      required: [username]
+      properties:
+        username:
+          type: string
+          minLength: 2
+
+    RegisterInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 2
+          maxLength: 20
+        password:
+          type: string
+          minLength: 4
+
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    StealInput:
+      type: object
+      required: [attackerId, targetId]
+      properties:
+        attackerId:
+          type: integer
+        targetId:
+          type: integer
+
+    CourtInput:
+      type: object
+      required: [plaintiffId, suspectId]
+      properties:
+        plaintiffId:
+          type: integer
+        suspectId:
+          type: integer
+
+    BankOpenInput:
+      type: object
+      required: [playerId]
+      properties:
+        playerId:
+          type: integer
+
+    BankInput:
+      type: object
+      required: [playerId, amount]
+      properties:
+        playerId:
+          type: integer
+        amount:
+          type: number
+
+    TradeInput:
+      type: object
+      required: [playerId, amount]
+      properties:
+        playerId:
+          type: integer
+        amount:
+          type: number
+
+    InvestInput:
+      type: object
+      required: [playerId, assetKey, quantity]
+      properties:
+        playerId:
+          type: integer
+        assetKey:
+          type: string
+        quantity:
+          type: integer
+
+    ChatMessage:
+      type: object
+      required: [id, playerId, username, message, createdAt]
+      properties:
+        id:
+          type: integer
+        playerId:
+          type: integer
+        username:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+
+    SendChatInput:
+      type: object
+      required: [playerId, message]
+      properties:
+        playerId:
+          type: integer
+        message:
+          type: string
+          minLength: 1
+          maxLength: 200
+
+    PrivateMessage:
+      type: object
+      required: [id, playerId, username, message, fromAdmin, read, createdAt]
+      properties:
+        id:
+          type: integer
+        playerId:
+          type: integer
+        username:
+          type: string
+        message:
+          type: string
+        fromAdmin:
+          type: boolean
+        read:
+          type: boolean
+        createdAt:
+          type: string
+
+    PrivateChatSummary:
+      type: object
+      required: [playerId, username, unread, lastMessage, lastAt]
+      properties:
+        playerId:
+          type: integer
+        username:
+          type: string
+        unread:
+          type: integer
+        lastMessage:
+          type: string
+        lastAt:
+          type: string
+
+    Competition:
+      type: object
+      required: [id, title, description, prize, status, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        prize:
+          type: number
+        status:
+          type: string
+        winnerId:
+          type: ["integer", "null"]
+        winnerUsername:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        endedAt:
+          type: ["string", "null"]
+
+    AdminPrivateChatReply:
+      type: object
+      required: [code, playerId, message]
+      properties:
+        code:
+          type: string
+        playerId:
+          type: integer
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    AdminBroadcastInput:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    AdminCreateCompetitionInput:
+      type: object
+      required: [code, title, description, prize]
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        prize:
+          type: number
+
+    AdminEndCompetitionInput:
+      type: object
+      required: [code, competitionId, winnerId]
+      properties:
+        code:
+          type: string
+        competitionId:
+          type: integer
+        winnerId:
+          type: integer
+
+    AdminDeleteCompetitionInput:
+      type: object
+      required: [code, competitionId]
+      properties:
+        code:
+          type: string
+        competitionId:
+          type: integer
+
+    PlayerAction:
+      type: object
+      required: [playerId]
+      properties:
+        playerId:
+          type: integer

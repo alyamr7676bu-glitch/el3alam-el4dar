@@ -1,0 +1,27 @@
+import { pgTable, serial, text, real, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const playersTable = pgTable("players", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password"),
+  cash: real("cash").notNull().default(100),
+  bankBalance: real("bank_balance").notNull().default(0),
+  bankPassword: text("bank_password").notNull().default("1234"),
+  xp: integer("xp").notNull().default(0),
+  level: integer("level").notNull().default(1),
+  hasHacker: boolean("has_hacker").notNull().default(false),
+  hackerUntil: timestamp("hacker_until"),
+  protectionUntil: timestamp("protection_until"),
+  stealsUsedToday: integer("steals_used_today").notNull().default(0),
+  lastStealResetAt: timestamp("last_steal_reset_at"),
+  lastSalaryAt: timestamp("last_salary_at"),
+  lastStolenBy: integer("last_stolen_by"),
+  hasBankAccount: boolean("has_bank_account").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertPlayerSchema = createInsertSchema(playersTable).omit({ id: true, createdAt: true });
+export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
+export type Player = typeof playersTable.$inferSelect;
