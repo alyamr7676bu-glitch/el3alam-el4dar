@@ -12,6 +12,7 @@ import {
   useClaimSalary,
   useListPlayers,
   useGetCompetitions,
+  useTransferMoney,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,7 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Swords, Scale, TrendingUp, Banknote, Shield, Cpu, Activity, Trophy, Lock, Lightbulb, Zap } from "lucide-react";
+import { Swords, Scale, TrendingUp, Banknote, Shield, Cpu, Activity, Trophy, Send, Zap } from "lucide-react";
 
 export default function GamePage() {
   const { playerId } = useAuth();
@@ -41,52 +42,25 @@ export default function GamePage() {
   const steal         = useStealFromPlayer();
   const court         = useFileCourt();
   const trade         = useTrade();
+  const transfer      = useTransferMoney();
 
   const [targetId,    setTargetId]    = useState("");
   const [suspectId,   setSuspectId]   = useState("");
   const [tradeAmount, setTradeAmount] = useState("");
+  const [transferTarget, setTransferTarget] = useState("");
+  const [transferAmount, setTransferAmount] = useState("");
 
-  // Hacker states
-  const [hackTarget, setHackTarget]   = useState("");
-  const [hackPassword, setHackPassword] = useState("");
-  const [hackHint, setHackHint]       = useState("");
-  const [hackLoading, setHackLoading] = useState(false);
+  const inv = () => queryClient.invalidateQueries({ queryKey: getGetPlayerQueryKey(playerId!) });
 
-  const inv = (qk?: any[]) =>
-    queryClient.invalidateQueries({ queryKey: qk ?? getGetPlayerQueryKey(playerId!) });
-
-  const postHack = async (endpoint: string, body: object) => {
-    const res = await fetch(`/api/game/hacker/${endpoint}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
-    });
-    return res.json();
-  };
-
-  const handleSuperSteal = async () => {
-    if (!hackTarget) return;
-    setHackLoading(true);
-    const res = await postHack("super-steal", { attackerId: playerId, targetId: +hackTarget });
-    setHackLoading(false);
-    if (res.success) { inv(); toast({ title: res.message }); setHackTarget(""); }
-    else { toast({ title: res.message, variant: "destructive" }); }
-  };
-
-  const handleBankHint = async () => {
-    if (!hackTarget) return;
-    setHackLoading(true);
-    const res = await postHack("bank-hint", { attackerId: playerId, targetId: +hackTarget });
-    setHackLoading(false);
-    if (res.success) { setHackHint(res.hint); toast({ title: res.message }); }
-    else { toast({ title: res.message, variant: "destructive" }); }
-  };
-
-  const handleBankHack = async () => {
-    if (!hackTarget || !hackPassword) return;
-    setHackLoading(true);
-    const res = await postHack("bank-hack", { attackerId: playerId, targetId: +hackTarget, guessPassword: hackPassword });
-    setHackLoading(false);
-    if (res.success) { inv(); toast({ title: res.message }); setHackTarget(""); setHackPassword(""); setHackHint(""); }
-    else { toast({ title: res.message, variant: "destructive" }); }
+  const handleTransfer = () => {
+    if (!transferTarget || !transferAmount) return;
+    transfer.mutate(
+      { data: { fromPlayerId: playerId!, toPlayerId: parseInt(transferTarget), amount: parseInt(transferAmount) } },
+      {
+        onSuccess: (res) => { inv(); toast({ title: res.message }); setTransferTarget(""); setTransferAmount(""); },
+        onError: (err: any) => toast({ title: "خطأ", description: err?.message, variant: "destructive" }),
+      }
+    );
   };
 
   if (isLoading || !player) {
@@ -326,7 +300,45 @@ export default function GamePage() {
         </Card>
       </div>
 
-      {/* Hacker Section — shown only when hacker active */}
+      {/* Transfer money */}
+      <Card className="border-border/50 bg-card/50">
+        <CardContent className="p-3 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <Send className="w-4 h-4 text-green-400 shrink-0" />
+            تحويل مال
+            <span className="text-xs text-muted-foreground font-normal mr-auto">إرسال كاش لاعب آخر</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select
+              className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+              value={transferTarget}
+              onChange={(e) => setTransferTarget(e.target.value)}
+            >
+              <option value="">اختر مستقبلاً...</option>
+              {others.map((p) => (
+                <option key={p.id} value={p.id}>{p.username}</option>
+              ))}
+            </select>
+            <Input
+              type="number"
+              placeholder="المبلغ..."
+              value={transferAmount}
+              onChange={(e) => setTransferAmount(e.target.value)}
+              className="h-9 text-sm"
+            />
+          </div>
+          <Button
+            size="sm" className="w-full"
+            onClick={handleTransfer}
+            disabled={transfer.isPending || !transferTarget || !transferAmount}
+          >
+            <Send className="w-3.5 h-3.5 ml-1" />
+            {transfer.isPending ? "جاري..." : "حول"}
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Hacker promo */}
       {player.hasHacker && (
         <Card className="border-purple-500/20 bg-purple-500/5">
           <CardContent className="p-3 space-y-2">
@@ -337,60 +349,8 @@ export default function GamePage() {
                 سرقة خارقة: {player.stealsUsedToday}/2
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <select
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                value={hackTarget}
-                onChange={(e) => { setHackTarget(e.target.value); setHackHint(""); setHackPassword(""); }}
-              >
-                <option value="">اختر هدفاً...</option>
-                {others.map((p) => (
-                  <option key={p.id} value={p.id}>{p.username} {p.balanceHidden ? "— 🔒" : `— $${p.cash}`}</option>
-                ))}
-              </select>
-              <div className="flex gap-2">
-                <Button
-                  size="sm" variant="outline" className="flex-1 h-9 text-xs"
-                  onClick={handleBankHint}
-                  disabled={hackLoading || !hackTarget}
-                >
-                  <Lightbulb className="w-3.5 h-3.5 ml-1" />
-                  تلميح
-                </Button>
-                <Button
-                  size="sm" variant="destructive" className="flex-1 h-9 text-xs"
-                  onClick={handleSuperSteal}
-                  disabled={hackLoading || !hackTarget || player.stealsUsedToday < 2}
-                >
-                  <Zap className="w-3.5 h-3.5 ml-1" />
-                  سرقة خارقة (25%)
-                </Button>
-              </div>
-            </div>
-            {hackHint && (
-              <div className="text-xs text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-2">
-                💡 تلميح الذكاء الاصطناعي: {hackHint}
-              </div>
-            )}
-            <div className="flex gap-2">
-              <Input
-                type="text"
-                placeholder="ادخل باسورد البنك"
-                value={hackPassword}
-                onChange={(e) => setHackPassword(e.target.value)}
-                className="h-9 text-sm flex-1"
-              />
-              <Button
-                size="sm" className="h-9 bg-purple-600 hover:bg-purple-700 text-white text-xs"
-                onClick={handleBankHack}
-                disabled={hackLoading || !hackTarget || !hackPassword}
-              >
-                <Lock className="w-3.5 h-3.5 ml-1" />
-                اختراق البنك (50%)
-              </Button>
-            </div>
             <p className="text-[10px] text-muted-foreground">
-              السرقة الخارقة تسرق 25% من الكاش. اختراق البنك يحتاج باسورد صحيح ويسرق 50% من البنك.
+              انتقل لصفحة <strong className="text-purple-400">الهاكر</strong> لإجراء سرقة خارقة أو اختراق البنك!
             </p>
           </CardContent>
         </Card>

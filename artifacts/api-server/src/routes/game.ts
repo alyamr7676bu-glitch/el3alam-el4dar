@@ -33,9 +33,13 @@ import {
   HACKER_DAYS,
   PROTECTION_COST,
   PROTECTION_DAYS,
+  LOAN_CHANGE_PASSWORD_COST,
+  LOAN_MAX,
+  LOAN_DAYS_UNTIL_PENALTY,
   getJobForLevel,
   getLevelFromXP,
   isSameDay,
+  hasLoanPenalty,
 } from "../lib/gameLogic.js";
 import { buildPlayerResponse } from "./players.js";
 import { ensureMarketSeeded } from "./market.js";
@@ -51,6 +55,13 @@ function fail(message: string) {
 
 async function getPlayer(id: number) {
   return db.select().from(playersTable).where(eq(playersTable.id, id)).then((r) => r[0] ?? null);
+}
+
+function checkLoanPenalty(player: typeof playersTable.$inferSelect): string | null {
+  if (hasLoanPenalty(player)) {
+    return "ممنوع! لديك قرض غير مسدد منذ يومين. يمكنك السحب من البنك فقط حتى تسدد القرض";
+  }
+  return null;
 }
 
 async function resetStealsIfNewDay(player: typeof playersTable.$inferSelect) {
@@ -79,6 +90,9 @@ gameRouter.post("/steal", async (req, res) => {
   const attacker = await getPlayer(attackerId);
   const target   = await getPlayer(targetId);
   if (!attacker || !target) { res.json(fail("لاعب غير موجود")); return; }
+
+  const penaltyMsg = checkLoanPenalty(attacker);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
 
   await resetStealsIfNewDay(attacker);
   const hackerActive = !!(attacker.hackerUntil && new Date(attacker.hackerUntil) > new Date());
@@ -139,6 +153,9 @@ gameRouter.post("/court", async (req, res) => {
   const plaintiff = await getPlayer(plaintiffId);
   const suspect   = await getPlayer(suspectId);
   if (!plaintiff || !suspect) { res.json(fail("لاعب غير موجود")); return; }
+
+  const penaltyMsg = checkLoanPenalty(plaintiff);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
 
   // Check if suspect is really the last thief
   const latestTarget = await db
@@ -215,6 +232,9 @@ gameRouter.post("/bank/deposit", async (req, res) => {
   if (!player) { res.json(fail("لاعب غير موجود")); return; }
   if (!player.hasBankAccount) { res.json(fail("يجب فتح حساب بنكي أولاً (رسوم 50$)")); return; }
 
+  const penaltyMsg = checkLoanPenalty(player);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
+
   // Update activity
   await db.update(playersTable).set({ lastActiveAt: new Date() }).where(eq(playersTable.id, playerId));
 
@@ -247,6 +267,8 @@ gameRouter.post("/bank/withdraw", async (req, res) => {
   if (!player) { res.json(fail("لاعب غير موجود")); return; }
   if (!player.hasBankAccount) { res.json(fail("يجب فتح حساب بنكي أولاً (رسوم 50$)")); return; }
 
+  // Withdraw is always allowed even with loan penalty
+
   if (player.bankBalance < amount) { res.json(fail("رصيد البنك غير كافٍ")); return; }
   if (player.cash < BANK_TAX) { res.json(fail(`ليس لديك ${BANK_TAX}$ لدفع ضريبة السحب`)); return; }
 
@@ -271,6 +293,9 @@ gameRouter.post("/trade", async (req, res) => {
 
   const player = await getPlayer(playerId);
   if (!player) { res.json(fail("لاعب غير موجود")); return; }
+
+  const penaltyMsg = checkLoanPenalty(player);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
 
   if (player.cash < amount) { res.json(fail("ليس لديك هذا المبلغ")); return; }
 
@@ -301,6 +326,9 @@ gameRouter.post("/invest/buy", async (req, res) => {
 
   const player = await getPlayer(playerId);
   if (!player) { res.json(fail("لاعب غير موجود")); return; }
+
+  const penaltyMsg = checkLoanPenalty(player);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
 
   const market = await db
     .select()
@@ -362,6 +390,9 @@ gameRouter.post("/invest/sell", async (req, res) => {
   const player = await getPlayer(playerId);
   if (!player) { res.json(fail("لاعب غير موجود")); return; }
 
+  const penaltyMsg = checkLoanPenalty(player);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
+
   const market = await db
     .select()
     .from(marketPricesTable)
@@ -410,6 +441,9 @@ gameRouter.post("/buy-hacker", async (req, res) => {
   const player = await getPlayer(parsed.data.playerId);
   if (!player) { res.json(fail("لاعب غير موجود")); return; }
 
+  const penaltyMsg = checkLoanPenalty(player);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
+
   const alreadyHacker = player.hackerUntil && new Date(player.hackerUntil) > new Date();
   if (alreadyHacker) { res.json(fail("لديك الهكر بالفعل، انتظر حتى ينتهي")); return; }
   if (player.cash < HACKER_COST) { res.json(fail(`تحتاج ${HACKER_COST}$ لشراء الهكر`)); return; }
@@ -434,6 +468,9 @@ gameRouter.post("/buy-protection", async (req, res) => {
 
   const player = await getPlayer(parsed.data.playerId);
   if (!player) { res.json(fail("لاعب غير موجود")); return; }
+
+  const penaltyMsg = checkLoanPenalty(player);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
 
   if (player.protectionUntil && new Date(player.protectionUntil) > new Date()) {
     res.json(fail("لديك حماية نشطة بالفعل")); return;
@@ -500,6 +537,9 @@ gameRouter.post("/hacker/super-steal", async (req, res) => {
   const target   = await getPlayer(targetId);
   if (!attacker || !target) { res.json(fail("لاعب غير موجود")); return; }
 
+  const penaltyMsg = checkLoanPenalty(attacker);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
+
   const hackerActive = !!(attacker.hackerUntil && new Date(attacker.hackerUntil) > new Date());
   if (!hackerActive) { res.json(fail("ليس لديك هكر! اشتره من قسم الترقيات")); return; }
 
@@ -557,17 +597,6 @@ gameRouter.post("/hacker/super-steal", async (req, res) => {
 
 // ── Hacker bank hack ────────────────────────────────────────────────────────
 
-// AI hint generator for bank password
-function generatePasswordHint(password: string): string {
-  const hints = [
-    `كلمة المرور تبدأ بحرف: "${password[0]}"`,
-    `طول كلمة المرور: ${password.length} أحرف`,
-    `آخر حرف في كلمة المرور: "${password[password.length - 1]}"`,
-    `الحرف الأول والآخر يتشابهان: ${password[0] === password[password.length - 1] ? "نعم" : "لا"}`,
-  ];
-  return hints[Math.floor(Math.random() * hints.length)];
-}
-
 // POST /game/hacker/bank-hint
 // Get AI hint for bank password
 // Hacker can see target's password hint for stealing from bank
@@ -579,6 +608,9 @@ gameRouter.post("/hacker/bank-hint", async (req, res) => {
   const attacker = await getPlayer(attackerId);
   const target   = await getPlayer(targetId);
   if (!attacker || !target) { res.json(fail("لاعب غير موجود")); return; }
+
+  const penaltyMsg = checkLoanPenalty(attacker);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
 
   const hackerActive = !!(attacker.hackerUntil && new Date(attacker.hackerUntil) > new Date());
   if (!hackerActive) { res.json(fail("ليس لديك هكر!")); return; }
@@ -599,6 +631,9 @@ gameRouter.post("/hacker/bank-hack", async (req, res) => {
   const attacker = await getPlayer(attackerId);
   const target   = await getPlayer(targetId);
   if (!attacker || !target) { res.json(fail("لاعب غير موجود")); return; }
+
+  const penaltyMsg = checkLoanPenalty(attacker);
+  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
 
   const hackerActive = !!(attacker.hackerUntil && new Date(attacker.hackerUntil) > new Date());
   if (!hackerActive) { res.json(fail("ليس لديك هكر!")); return; }
@@ -625,4 +660,153 @@ gameRouter.post("/hacker/bank-hack", async (req, res) => {
 
   const updated = await getPlayer(attackerId);
   res.json(ok(`💀 تم اختراق البنك! سرقت ${stolenAmount}$ (50%) من حساب ${target.username}`, await buildPlayerResponse(updated!)));
+});
+
+// ── More password hints ───────────────────────────────────────────────────────
+
+function generatePasswordHint(password: string): string {
+  const hints = [
+    `كلمة المرور تبدأ بحرف: "${password[0]}"`,
+    `طول كلمة المرور: ${password.length} أحرف`,
+    `آخر حرف في كلمة المرور: "${password[password.length - 1]}"`,
+    `الحرف الأول والآخر يتشابهان: ${password[0] === password[password.length - 1] ? "نعم" : "لا"}`,
+    `كلمة المرور تحتوي على رقم: ${/\d/.test(password) ? "نعم" : "لا"}`,
+    `عدد الأحرف الكبيرة: ${(password.match(/[A-Z]/g) || []).length}`,
+    `الحرف الثاني: "${password[1] || "—"}"`,
+    `كلمة المرور تحتوي على حرف مكرر: ${password.length !== new Set(password).size ? "نعم" : "لا"}`,
+    `نصف طول الكلمة: ${Math.floor(password.length / 2)} حرف`,
+  ];
+  return hints[Math.floor(Math.random() * hints.length)];
+}
+
+// ── Loan system ───────────────────────────────────────────────────────────────
+
+// POST /game/bank/loan
+// Take a loan from the bank (max 1000)
+// If not repaid within 2 days, penalty kicks in
+
+gameRouter.post("/bank/loan", async (req, res) => {
+  const { playerId, amount } = req.body;
+  if (!playerId || !amount || amount <= 0 || amount > LOAN_MAX) {
+    res.status(400).json(fail("بيانات غير صحيحة — القرض بين 1 و 1000"));
+    return;
+  }
+  const player = await getPlayer(playerId);
+  if (!player) { res.json(fail("لاعب غير موجود")); return; }
+  if (!player.hasBankAccount) { res.json(fail("يجب فتح حساب بنكي أولاً")); return; }
+  if (!player.loanRepaid) { res.json(fail("لديك قرض غير مسدد! سدده أولاً")); return; }
+
+  const loanAmount = Math.floor(amount);
+  const newBankBalance = player.bankBalance + loanAmount;
+  if (newBankBalance > BANK_MAX) { res.json(fail(`الحد الأقصى للبنك ${BANK_MAX}$`)); return; }
+
+  await db.update(playersTable)
+    .set({ bankBalance: newBankBalance, loanAmount: loanAmount, loanTakenAt: new Date(), loanRepaid: false, lastActiveAt: new Date() })
+    .where(eq(playersTable.id, playerId));
+
+  await logEvent("bank", `${player.username} أخذ قرضاً بقيمة ${loanAmount}$`, playerId);
+  const updated = await getPlayer(playerId);
+  res.json(ok(`تم إعطاؤك قرضاً بقيمة ${loanAmount}$! سدده خلال ${LOAN_DAYS_UNTIL_PENALTY} يوم`, await buildPlayerResponse(updated!)));
+});
+
+// POST /game/bank/repay-loan
+// Repay loan (loan amount + 25% interest)
+
+gameRouter.post("/bank/repay-loan", async (req, res) => {
+  const { playerId } = req.body;
+  if (!playerId) { res.status(400).json(fail("بيانات غير صحيحة")); return; }
+  const player = await getPlayer(playerId);
+  if (!player) { res.json(fail("لاعب غير موجود")); return; }
+  if (player.loanRepaid) { res.json(fail("لا يوجد قرض مستحق")); return; }
+
+  const repayment = Math.floor(player.loanAmount * 1.25);
+  if (player.cash < repayment) { res.json(fail(`تحتاج ${repayment}$ لتسديد القرض (القرض + 25% ربح)`)); return; }
+
+  await db.update(playersTable)
+    .set({ cash: player.cash - repayment, loanAmount: 0, loanRepaid: true, loanTakenAt: null, lastActiveAt: new Date() })
+    .where(eq(playersTable.id, playerId));
+
+  await logEvent("bank", `${player.username} سدد قرضاً بقيمة ${repayment}$`, playerId);
+  const updated = await getPlayer(playerId);
+  res.json(ok(`سددت القرض بقيمة ${repayment}$ (القرض + 25% ربح). أصبحت حراً!`, await buildPlayerResponse(updated!)));
+});
+
+// POST /game/bank/change-password
+// Change bank password for 100$
+
+gameRouter.post("/bank/change-password", async (req, res) => {
+  const { playerId, newPassword } = req.body;
+  if (!playerId || !newPassword || newPassword.trim().length < 3) {
+    res.status(400).json(fail("بيانات غير صحيحة — الباسورد أقل 3 أحرف"));
+    return;
+  }
+  const player = await getPlayer(playerId);
+  if (!player) { res.json(fail("لاعب غير موجود")); return; }
+  if (!player.hasBankAccount) { res.json(fail("يجب فتح حساب بنكي أولاً")); return; }
+  if (player.cash < LOAN_CHANGE_PASSWORD_COST) {
+    res.json(fail(`تحتاج ${LOAN_CHANGE_PASSWORD_COST}$ لتغيير الباسورد`));
+    return;
+  }
+
+  await db.update(playersTable)
+    .set({ bankPassword: newPassword.trim(), cash: player.cash - LOAN_CHANGE_PASSWORD_COST, lastActiveAt: new Date() })
+    .where(eq(playersTable.id, playerId));
+
+  const updated = await getPlayer(playerId);
+  res.json(ok(`تم تغيير باسورد البنك! دفعت ${LOAN_CHANGE_PASSWORD_COST}$`, await buildPlayerResponse(updated!)));
+});
+
+// POST /game/transfer
+// Send money to another player
+
+gameRouter.post("/transfer", async (req, res) => {
+  const { fromPlayerId, toPlayerId, amount } = req.body;
+  const senderId = fromPlayerId;
+  const receiverId = toPlayerId;
+  if (!senderId || !receiverId || !amount || amount <= 0) {
+    res.status(400).json(fail("بيانات غير صحيحة"));
+    return;
+  }
+  if (senderId === receiverId) { res.json(fail("لا يمكنك تحويل المال لنفسك")); return; }
+
+  const sender = await getPlayer(senderId);
+  const receiver = await getPlayer(receiverId);
+  if (!sender || !receiver) { res.json(fail("أحد اللاعبين غير موجود")); return; }
+  if (sender.cash < amount) { res.json(fail("ليس لديك ما يكفي من المال")); return; }
+
+  await db.update(playersTable).set({ cash: sender.cash - amount, lastActiveAt: new Date() }).where(eq(playersTable.id, senderId));
+  await db.update(playersTable).set({ cash: receiver.cash + amount }).where(eq(playersTable.id, receiverId));
+
+  await logEvent("transfer", `${sender.username} حول ${amount}$ لـ${receiver.username}`, senderId);
+  const updated = await getPlayer(senderId);
+  res.json(ok(`تم تحويل ${amount}$ لـ${receiver.username} بنجاح!`, await buildPlayerResponse(updated!)));
+});
+
+// POST /players/update-profile
+// Update player name and image
+
+gameRouter.post("/update-profile", async (req, res) => {
+  const { playerId, username, imageUrl } = req.body;
+  if (!playerId) { res.status(400).json(fail("بيانات غير صحيحة")); return; }
+
+  const player = await getPlayer(playerId);
+  if (!player) { res.json(fail("لاعب غير موجود")); return; }
+
+  const updates: Record<string, any> = { lastActiveAt: new Date() };
+  if (username && username.trim().length >= 2) {
+    const existing = await db.select().from(playersTable).where(eq(playersTable.username, username.trim())).then(r => r[0] ?? null);
+    if (existing && existing.id !== playerId) {
+      res.json(fail("اسم المستخدم محجوز"));
+      return;
+    }
+    updates.username = username.trim();
+  }
+  if (imageUrl !== undefined) {
+    updates.imageUrl = imageUrl.trim() || null;
+  }
+
+  await db.update(playersTable).set(updates).where(eq(playersTable.id, playerId));
+
+  const updated = await getPlayer(playerId);
+  res.json(ok("تم تحديث البروفايل!", await buildPlayerResponse(updated!)));
 });

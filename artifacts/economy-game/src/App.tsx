@@ -10,8 +10,10 @@ import JoinPage from "@/pages/join";
 import GamePage from "@/pages/game";
 import MarketPage from "@/pages/market";
 import BankPage from "@/pages/bank";
+import HackerPage from "@/pages/hacker";
 import LeaderboardPage from "@/pages/leaderboard";
 import ChatPage from "@/pages/chat";
+import ProfilePage from "@/pages/profile";
 import AdminPage from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 
@@ -56,8 +58,10 @@ function Router() {
       <Route path="/game"><ProtectedRoute component={GamePage} /></Route>
       <Route path="/market"><ProtectedRoute component={MarketPage} /></Route>
       <Route path="/bank"><ProtectedRoute component={BankPage} /></Route>
+      <Route path="/hacker"><ProtectedRoute component={HackerPage} /></Route>
       <Route path="/leaderboard"><ProtectedRoute component={LeaderboardPage} /></Route>
       <Route path="/chat"><ProtectedRoute component={ChatPage} /></Route>
+      <Route path="/profile"><ProtectedRoute component={ProfilePage} /></Route>
 
       <Route component={NotFound} />
     </Switch>

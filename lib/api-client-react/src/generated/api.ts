@@ -39,6 +39,7 @@ import type {
   AdminSetXpInput,
   BankInput,
   BankOpenInput,
+  BankPasswordChangeInput,
   ChatMessage,
   Competition,
   CourtInput,
@@ -50,6 +51,7 @@ import type {
   HealthStatus,
   InvestInput,
   JoinInput,
+  LoanInput,
   LoginInput,
   MarketItem,
   Player,
@@ -59,7 +61,9 @@ import type {
   RegisterInput,
   SendChatInput,
   StealInput,
-  TradeInput
+  TradeInput,
+  TransferInput,
+  UpdateProfileInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -3149,4 +3153,359 @@ export function useGetRecentEvents<TData = Awaited<ReturnType<typeof getRecentEv
 
 
 
+
+export const getBankLoanUrl = () => {
+
+
+
+
+  return `/api/game/bank/loan`
+}
+
+/**
+ * @summary Take a loan from bank (max 1000)
+ */
+export const bankLoan = async (loanInput: LoanInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getBankLoanUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      loanInput,)
+  }
+);}
+
+
+
+
+export const getBankLoanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bankLoan>>, TError,{data: BodyType<LoanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bankLoan>>, TError,{data: BodyType<LoanInput>}, TContext> => {
+
+const mutationKey = ['bankLoan'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bankLoan>>, {data: BodyType<LoanInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  bankLoan(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BankLoanMutationResult = NonNullable<Awaited<ReturnType<typeof bankLoan>>>
+    export type BankLoanMutationBody = BodyType<LoanInput>
+    export type BankLoanMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Take a loan from bank (max 1000)
+ */
+export const useBankLoan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bankLoan>>, TError,{data: BodyType<LoanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bankLoan>>,
+        TError,
+        {data: BodyType<LoanInput>},
+        TContext
+      > => {
+      return useMutation(getBankLoanMutationOptions(options));
+    }
+
+export const getBankRepayLoanUrl = () => {
+
+
+
+
+  return `/api/game/bank/repay-loan`
+}
+
+/**
+ * @summary Repay loan (loan + 25% interest)
+ */
+export const bankRepayLoan = async (playerAction: PlayerAction, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getBankRepayLoanUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerAction,)
+  }
+);}
+
+
+
+
+export const getBankRepayLoanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bankRepayLoan>>, TError,{data: BodyType<PlayerAction>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bankRepayLoan>>, TError,{data: BodyType<PlayerAction>}, TContext> => {
+
+const mutationKey = ['bankRepayLoan'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bankRepayLoan>>, {data: BodyType<PlayerAction>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  bankRepayLoan(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BankRepayLoanMutationResult = NonNullable<Awaited<ReturnType<typeof bankRepayLoan>>>
+    export type BankRepayLoanMutationBody = BodyType<PlayerAction>
+    export type BankRepayLoanMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Repay loan (loan + 25% interest)
+ */
+export const useBankRepayLoan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bankRepayLoan>>, TError,{data: BodyType<PlayerAction>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bankRepayLoan>>,
+        TError,
+        {data: BodyType<PlayerAction>},
+        TContext
+      > => {
+      return useMutation(getBankRepayLoanMutationOptions(options));
+    }
+
+export const getBankChangePasswordUrl = () => {
+
+
+
+
+  return `/api/game/bank/change-password`
+}
+
+/**
+ * @summary Change bank password for 100$
+ */
+export const bankChangePassword = async (bankPasswordChangeInput: BankPasswordChangeInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getBankChangePasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      bankPasswordChangeInput,)
+  }
+);}
+
+
+
+
+export const getBankChangePasswordMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bankChangePassword>>, TError,{data: BodyType<BankPasswordChangeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bankChangePassword>>, TError,{data: BodyType<BankPasswordChangeInput>}, TContext> => {
+
+const mutationKey = ['bankChangePassword'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bankChangePassword>>, {data: BodyType<BankPasswordChangeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  bankChangePassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BankChangePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof bankChangePassword>>>
+    export type BankChangePasswordMutationBody = BodyType<BankPasswordChangeInput>
+    export type BankChangePasswordMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Change bank password for 100$
+ */
+export const useBankChangePassword = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bankChangePassword>>, TError,{data: BodyType<BankPasswordChangeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bankChangePassword>>,
+        TError,
+        {data: BodyType<BankPasswordChangeInput>},
+        TContext
+      > => {
+      return useMutation(getBankChangePasswordMutationOptions(options));
+    }
+
+export const getTransferMoneyUrl = () => {
+
+
+
+
+  return `/api/game/transfer`
+}
+
+/**
+ * @summary Transfer money to another player
+ */
+export const transferMoney = async (transferInput: TransferInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getTransferMoneyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      transferInput,)
+  }
+);}
+
+
+
+
+export const getTransferMoneyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transferMoney>>, TError,{data: BodyType<TransferInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transferMoney>>, TError,{data: BodyType<TransferInput>}, TContext> => {
+
+const mutationKey = ['transferMoney'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transferMoney>>, {data: BodyType<TransferInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  transferMoney(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TransferMoneyMutationResult = NonNullable<Awaited<ReturnType<typeof transferMoney>>>
+    export type TransferMoneyMutationBody = BodyType<TransferInput>
+    export type TransferMoneyMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Transfer money to another player
+ */
+export const useTransferMoney = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transferMoney>>, TError,{data: BodyType<TransferInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof transferMoney>>,
+        TError,
+        {data: BodyType<TransferInput>},
+        TContext
+      > => {
+      return useMutation(getTransferMoneyMutationOptions(options));
+    }
+
+export const getUpdateProfileUrl = () => {
+
+
+
+
+  return `/api/game/update-profile`
+}
+
+/**
+ * @summary Update player profile (name and image)
+ */
+export const updateProfile = async (updateProfileInput: UpdateProfileInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getUpdateProfileUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updateProfileInput,)
+  }
+);}
+
+
+
+
+export const getUpdateProfileMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProfile>>, TError,{data: BodyType<UpdateProfileInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateProfile>>, TError,{data: BodyType<UpdateProfileInput>}, TContext> => {
+
+const mutationKey = ['updateProfile'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateProfile>>, {data: BodyType<UpdateProfileInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateProfile(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateProfileMutationResult = NonNullable<Awaited<ReturnType<typeof updateProfile>>>
+    export type UpdateProfileMutationBody = BodyType<UpdateProfileInput>
+    export type UpdateProfileMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update player profile (name and image)
+ */
+export const useUpdateProfile = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProfile>>, TError,{data: BodyType<UpdateProfileInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateProfile>>,
+        TError,
+        {data: BodyType<UpdateProfileInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateProfileMutationOptions(options));
+    }
 

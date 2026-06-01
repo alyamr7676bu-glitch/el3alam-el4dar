@@ -57,6 +57,9 @@ export const COURT_REWARD     = 20;
 export const COURT_XP         = 15;
 export const STEAL_XP         = 5;
 export const COURT_WRONG_FINE = 25;
+export const LOAN_CHANGE_PASSWORD_COST = 100;
+export const LOAN_MAX = 1000;
+export const LOAN_DAYS_UNTIL_PENALTY = 2;
 
 export function isSameDay(a: Date, b: Date): boolean {
   return (
@@ -64,4 +67,11 @@ export function isSameDay(a: Date, b: Date): boolean {
     a.getMonth()    === b.getMonth()    &&
     a.getDate()     === b.getDate()
   );
+}
+
+export function hasLoanPenalty(player: { loanRepaid: boolean; loanTakenAt: Date | string | null }): boolean {
+  if (player.loanRepaid) return false;
+  if (!player.loanTakenAt) return false;
+  const daysSinceLoan = (Date.now() - new Date(player.loanTakenAt).getTime()) / (1000 * 60 * 60 * 24);
+  return daysSinceLoan >= LOAN_DAYS_UNTIL_PENALTY;
 }

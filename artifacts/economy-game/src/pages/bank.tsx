@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { 
+import {
   useGetPlayer,
   getGetPlayerQueryKey,
   useBankOpen,
   useBankDeposit,
-  useBankWithdraw
+  useBankWithdraw,
+  useBankLoan,
+  useBankRepayLoan,
+  useBankChangePassword,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
@@ -13,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Landmark, ArrowDownToLine, ArrowUpFromLine, LockKeyhole } from "lucide-react";
+import { Landmark, ArrowDownToLine, ArrowUpFromLine, LockKeyhole, KeyRound, Receipt, Wallet } from "lucide-react";
 
 export default function BankPage() {
   const { playerId } = useAuth();
@@ -27,9 +30,13 @@ export default function BankPage() {
   const openMutation     = useBankOpen();
   const depositMutation  = useBankDeposit();
   const withdrawMutation = useBankWithdraw();
+  const loanMutation     = useBankLoan();
+  const repayMutation    = useBankRepayLoan();
+  const changePwMutation = useBankChangePassword();
 
   const [amount, setAmount] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: getGetPlayerQueryKey(playerId!) });
 
@@ -61,6 +68,36 @@ export default function BankPage() {
       onSuccess: (res) => { refresh(); toast({ title: res.message }); setAmount(""); },
       onError: (err: any) => toast({ title: "خطأ", description: err.message, variant: "destructive" })
     });
+  };
+
+  const handleLoan = () => {
+    const loanAmount = parseInt(amount);
+    if (!loanAmount || loanAmount <= 0) return;
+    loanMutation.mutate({ data: { playerId: playerId!, amount: loanAmount } }, {
+      onSuccess: (res) => { refresh(); toast({ title: res.message }); setAmount(""); },
+      onError: (err: any) => toast({ title: "خطأ", description: err.message, variant: "destructive" })
+    });
+  };
+
+  const handleRepay = () => {
+    repayMutation.mutate({ data: { playerId: playerId! } }, {
+      onSuccess: (res) => { refresh(); toast({ title: res.message }); },
+      onError: (err: any) => toast({ title: "خطأ", description: err.message, variant: "destructive" })
+    });
+  };
+
+  const handleChangePassword = () => {
+    if (!newPassword.trim() || newPassword.trim().length < 3) {
+      toast({ title: "الباسورد أقل من 3 أحرف", variant: "destructive" });
+      return;
+    }
+    changePwMutation.mutate(
+      { data: { playerId: playerId!, newPassword: newPassword.trim() } },
+      {
+        onSuccess: (res) => { refresh(); toast({ title: res.message }); setNewPassword(""); },
+        onError: (err: any) => toast({ title: "خطأ", description: err.message, variant: "destructive" })
+      }
+    );
   };
 
   if (isLoading || !player) {
@@ -176,6 +213,91 @@ export default function BankPage() {
               سحب
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Loan section */}
+      <Card className="border-border shadow-2xl bg-card">
+        <CardHeader className="text-center pb-4">
+          <div className="mx-auto w-12 h-12 bg-green-500/10 flex items-center justify-center rounded-xl mb-3 border border-green-500/20">
+            <Wallet className="w-6 h-6 text-green-400" />
+          </div>
+          <CardTitle className="text-xl font-black">قرض بنكي</CardTitle>
+          <CardDescription>اقترض بحذر — السداد بتكلفة 25% بعد 2 أيام</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {player.loanAmount && player.loanAmount > 0 && !player.loanRepaid ? (
+            <div className="space-y-3">
+              <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 text-center space-y-1">
+                <p className="text-2xl font-black text-red-400">${player.loanAmount}</p>
+                <p className="text-sm text-muted-foreground">مبلغ القرض (السداد: ${Math.round(player.loanAmount * 1.25)})</p>
+                {player.loanTakenAt && (
+                  <p className="text-xs text-muted-foreground">المدة: {new Date(player.loanTakenAt).toLocaleDateString("ar-EG")}</p>
+                )}
+                {player.hasLoanPenalty && (
+                  <p className="text-xs text-red-400 font-bold">تحذير: التداول معطل حتى السداد! يمكنك فقط السحب من البنك.</p>
+                )}
+              </div>
+              <Button
+                className="w-full h-12 text-base gap-2 bg-green-600 hover:bg-green-700 text-white"
+                onClick={handleRepay}
+                disabled={repayMutation.isPending}
+              >
+                <Receipt className="w-5 h-5" />
+                {repayMutation.isPending ? "جاري..." : `سدد القرض ($${Math.round(player.loanAmount * 1.25)})`}
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4 text-center">
+                <p className="text-sm text-muted-foreground">الحد الأقصى للقرض: <strong>$1000</strong></p>
+              </div>
+              <Input
+                type="number"
+                placeholder="المبلغ..."
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="h-11 text-lg text-center font-mono bg-background"
+              />
+              <Button
+                className="w-full h-12 text-base gap-2 bg-green-600 hover:bg-green-700 text-white"
+                onClick={handleLoan}
+                disabled={loanMutation.isPending || !amount}
+              >
+                <Wallet className="w-5 h-5" />
+                {loanMutation.isPending ? "جاري..." : "اقترض قرض"}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Change password */}
+      <Card className="border-border shadow-2xl bg-card">
+        <CardHeader className="text-center pb-4">
+          <div className="mx-auto w-12 h-12 bg-orange-500/10 flex items-center justify-center rounded-xl mb-3 border border-orange-500/20">
+            <KeyRound className="w-6 h-6 text-orange-400" />
+          </div>
+          <CardTitle className="text-xl font-black">تغيير باسورد البنك</CardTitle>
+          <CardDescription>تكلفة $100 للتغيير</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Input
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="باسورد جديد (أقل 3 أحرف)"
+            className="h-11 text-base bg-background/50"
+            maxLength={20}
+          />
+          <Button
+            className="w-full h-12 text-base gap-2 bg-orange-500 hover:bg-orange-600 text-black font-bold"
+            onClick={handleChangePassword}
+            disabled={changePwMutation.isPending || !newPassword.trim()}
+          >
+            <KeyRound className="w-5 h-5" />
+            {changePwMutation.isPending ? "جاري..." : "تغيير الباسورد — $100"}
+          </Button>
         </CardContent>
       </Card>
     </div>

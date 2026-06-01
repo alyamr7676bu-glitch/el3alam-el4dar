@@ -38,6 +38,13 @@ export interface Player {
   hackerSuperStealsUsed: number;
   /** @nullable */
   bankPassword?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  loanAmount?: number;
+  /** @nullable */
+  loanTakenAt?: string | null;
+  loanRepaid?: boolean;
+  hasLoanPenalty?: boolean;
   investments?: PlayerInvestment[];
 }
 
@@ -271,6 +278,36 @@ export interface AdminDeleteCompetitionInput {
 
 export interface PlayerAction {
   playerId: number;
+}
+
+export interface LoanInput {
+  playerId: number;
+  amount: number;
+}
+
+export interface BankPasswordChangeInput {
+  playerId: number;
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  newPassword: string;
+}
+
+export interface TransferInput {
+  fromPlayerId: number;
+  toPlayerId: number;
+  amount: number;
+}
+
+export interface UpdateProfileInput {
+  playerId: number;
+  /**
+     * @minLength 2
+     * @maxLength 20
+     */
+  username?: string;
+  imageUrl?: string;
 }
 
 export type GetPrivateChatParams = {

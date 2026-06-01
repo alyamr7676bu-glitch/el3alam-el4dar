@@ -1,13 +1,15 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Home, Store, Landmark, Trophy, MessageCircle, LogOut } from "lucide-react";
+import { Home, Store, Landmark, Trophy, MessageCircle, LogOut, User, ShieldAlert } from "lucide-react";
 
 const navItems = [
   { href: "/game",        label: "الرئيسية",  icon: Home          },
   { href: "/market",      label: "السوق",      icon: Store         },
   { href: "/bank",        label: "البنك",      icon: Landmark      },
+  { href: "/hacker",      label: "الهاكر",     icon: ShieldAlert   },
   { href: "/leaderboard", label: "المتصدرون",  icon: Trophy        },
   { href: "/chat",        label: "الشات",      icon: MessageCircle },
+  { href: "/profile",     label: "البروفايل",  icon: User          },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {

@@ -9,7 +9,7 @@ import {
   RegisterPlayerBody,
   LoginPlayerBody,
 } from "@workspace/api-zod";
-import { getJobForLevel, getLevelFromXP } from "../lib/gameLogic.js";
+import { getJobForLevel, getLevelFromXP, hasLoanPenalty } from "../lib/gameLogic.js";
 
 export const playersRouter = Router();
 
@@ -47,6 +47,11 @@ async function buildPlayerResponse(
     isOnline,
     hackerSuperStealsUsed: player.hackerSuperStealsUsed,
     bankPassword: opts.includeBankPassword ? player.bankPassword : undefined,
+    imageUrl: player.imageUrl,
+    loanAmount: player.loanAmount,
+    loanTakenAt: player.loanTakenAt?.toISOString() ?? null,
+    loanRepaid: player.loanRepaid,
+    hasLoanPenalty: hasLoanPenalty(player),
     investments: investments
       .filter((i) => i.quantity > 0)
       .map((i) => ({

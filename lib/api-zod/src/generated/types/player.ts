@@ -30,5 +30,12 @@ export interface Player {
   hackerSuperStealsUsed: number;
   /** @nullable */
   bankPassword?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  loanAmount?: number;
+  /** @nullable */
+  loanTakenAt?: string | null;
+  loanRepaid?: boolean;
+  hasLoanPenalty?: boolean;
   investments?: PlayerInvestment[];
 }

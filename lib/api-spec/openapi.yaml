@@ -802,6 +802,101 @@ paths:
                 items:
                   $ref: "#/components/schemas/GameEvent"
 
+  /game/bank/loan:
+    post:
+      operationId: bankLoan
+      tags: [game]
+      summary: Take a loan from bank (max 1000)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/bank/repay-loan:
+    post:
+      operationId: bankRepayLoan
+      tags: [game]
+      summary: Repay loan (loan + 25% interest)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerAction"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/bank/change-password:
+    post:
+      operationId: bankChangePassword
+      tags: [game]
+      summary: Change bank password for 100$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankPasswordChangeInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/transfer:
+    post:
+      operationId: transferMoney
+      tags: [game]
+      summary: Transfer money to another player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/update-profile:
+    post:
+      operationId: updateProfile
+      tags: [game]
+      summary: Update player profile (name and image)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
 components:
   schemas:
     HealthStatus:
@@ -851,6 +946,16 @@ components:
           type: integer
         bankPassword:
           type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        loanAmount:
+          type: number
+        loanTakenAt:
+          type: ["string", "null"]
+        loanRepaid:
+          type: boolean
+        hasLoanPenalty:
+          type: boolean
         investments:
           type: array
           items:
@@ -1256,3 +1361,47 @@ components:
       properties:
         playerId:
           type: integer
+
+    LoanInput:
+      type: object
+      required: [playerId, amount]
+      properties:
+        playerId:
+          type: integer
+        amount:
+          type: number
+
+    BankPasswordChangeInput:
+      type: object
+      required: [playerId, newPassword]
+      properties:
+        playerId:
+          type: integer
+        newPassword:
+          type: string
+          minLength: 1
+          maxLength: 50
+
+    TransferInput:
+      type: object
+      required: [fromPlayerId, toPlayerId, amount]
+      properties:
+        fromPlayerId:
+          type: integer
+        toPlayerId:
+          type: integer
+        amount:
+          type: number
+
+    UpdateProfileInput:
+      type: object
+      required: [playerId]
+      properties:
+        playerId:
+          type: integer
+        username:
+          type: string
+          minLength: 2
+          maxLength: 20
+        imageUrl:
+          type: string
