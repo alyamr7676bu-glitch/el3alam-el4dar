@@ -20,6 +20,7 @@ chatRouter.get("/", async (_req, res) => {
     username: m.username,
     message: m.message,
     imageUrl: m.imageUrl,
+    audioUrl: m.audioUrl,
     createdAt: m.createdAt.toISOString(),
   })));
 });
@@ -41,11 +42,12 @@ chatRouter.post("/send", async (req, res) => {
 
   const trimmed = message.trim().slice(0, 200);
   const imageUrl = req.body.imageUrl?.trim();
-  if (!trimmed && !imageUrl) { res.status(400).json({ error: "الرسالة فارغة" }); return; }
+  const audioUrl = req.body.audioUrl?.trim();
+  if (!trimmed && !imageUrl && !audioUrl) { res.status(400).json({ error: "الرسالة فارغة" }); return; }
 
   const [msg] = await db
     .insert(chatMessagesTable)
-    .values({ playerId, username: player.username, message: trimmed || "", imageUrl: imageUrl || null })
+    .values({ playerId, username: player.username, message: trimmed || "", imageUrl: imageUrl || null, audioUrl: audioUrl || null })
     .returning();
 
   res.json({
@@ -54,6 +56,7 @@ chatRouter.post("/send", async (req, res) => {
     username: msg.username,
     message: msg.message,
     imageUrl: msg.imageUrl,
+    audioUrl: msg.audioUrl,
     createdAt: msg.createdAt.toISOString(),
   });
 });

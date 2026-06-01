@@ -14,4 +14,6 @@ export interface ChatMessage {
   createdAt: string;
   /** @nullable */
   imageUrl?: string | null;
+  /** @nullable */
+  audioUrl?: string | null;
 }

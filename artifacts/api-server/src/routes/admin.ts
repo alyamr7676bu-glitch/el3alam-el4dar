@@ -255,10 +255,13 @@ adminRouter.post("/chat/broadcast", async (req, res) => {
   const parsed = AdminBroadcastBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ success: false, message: "بيانات غير صحيحة" }); return; }
   if (!verifyCode(parsed.data.code, res)) return;
+  const trimmed = parsed.data.message.trim();
+  const audioUrl = parsed.data.audioUrl?.trim();
+  if (!trimmed && !audioUrl) { res.status(400).json({ success: false, message: "الرسالة فارغة" }); return; }
   const [msg] = await db.insert(chatMessagesTable)
-    .values({ playerId: 0, username: "📢 المشرف", message: parsed.data.message.trim() })
+    .values({ playerId: 0, username: "📢 المشرف", message: trimmed || "", audioUrl: audioUrl || null })
     .returning();
-  res.json({ id: msg.id, playerId: msg.playerId, username: msg.username, message: msg.message, createdAt: msg.createdAt.toISOString() });
+  res.json({ id: msg.id, playerId: msg.playerId, username: msg.username, message: msg.message, audioUrl: msg.audioUrl, createdAt: msg.createdAt.toISOString() });
 });
 
 // ── Competitions ──────────────────────────────────────────────────────────────
@@ -319,4 +322,37 @@ adminRouter.post("/competitions/delete", async (req, res) => {
   const { competitionId } = parsed.data;
   await db.delete(competitionsTable).where(eq(competitionsTable.id, competitionId));
   res.json({ success: true, message: "تم حذف المسابقة" });
+});
+
+// POST /admin/delete-player
+// Fully delete a player account
+adminRouter.post("/delete-player", async (req, res) => {
+  const { code, playerId } = req.body;
+  if (!verifyCode(code, res)) return;
+  if (!playerId) { res.status(400).json({ success: false, message: "بيانات غير صحيحة" }); return; }
+
+  const player = await db.select().from(playersTable).where(eq(playersTable.id, playerId)).then(r => r[0] ?? null);
+  if (!player) { res.json({ success: false, message: "لاعب غير موجود" }); return; }
+
+  // Delete related records
+  await db.delete(playerInvestmentsTable).where(eq(playerInvestmentsTable.playerId, playerId));
+  await db.delete(privateMessagesTable).where(eq(privateMessagesTable.playerId, playerId));
+  await db.delete(chatMessagesTable).where(eq(chatMessagesTable.playerId, playerId));
+  await db.delete(playersTable).where(eq(playersTable.id, playerId));
+
+  res.json({ success: true, message: `تم حذف حساب ${player.username} نهائياً` });
+});
+
+// POST /admin/delete-chat-message
+// Delete any chat message by ID
+adminRouter.post("/delete-chat-message", async (req, res) => {
+  const { code, messageId } = req.body;
+  if (!verifyCode(code, res)) return;
+  if (!messageId) { res.status(400).json({ success: false, message: "بيانات غير صحيحة" }); return; }
+
+  const msg = await db.select().from(chatMessagesTable).where(eq(chatMessagesTable.id, messageId)).then(r => r[0] ?? null);
+  if (!msg) { res.json({ success: false, message: "الرسالة غير موجودة" }); return; }
+
+  await db.delete(chatMessagesTable).where(eq(chatMessagesTable.id, messageId));
+  res.json({ success: true, message: "تم حذف الرسالة" });
 });

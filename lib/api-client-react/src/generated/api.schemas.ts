@@ -176,12 +176,15 @@ export interface ChatMessage {
   createdAt: string;
   /** @nullable */
   imageUrl?: string | null;
+  /** @nullable */
+  audioUrl?: string | null;
 }
 
 export interface SendChatInput {
   playerId: number;
   message: string;
   imageUrl?: string;
+  audioUrl?: string;
 }
 
 export interface HackerSuperStealInput {
@@ -254,6 +257,7 @@ export interface AdminBroadcastInput {
      * @maxLength 500
      */
   message: string;
+  audioUrl?: string;
 }
 
 export interface AdminCreateCompetitionInput {
@@ -274,6 +278,16 @@ export interface AdminEndCompetitionInput {
 export interface AdminDeleteCompetitionInput {
   code: string;
   competitionId: number;
+}
+
+export interface AdminDeletePlayerInput {
+  code: string;
+  playerId: number;
+}
+
+export interface AdminDeleteChatMessageInput {
+  code: string;
+  messageId: number;
 }
 
 export interface PlayerAction {

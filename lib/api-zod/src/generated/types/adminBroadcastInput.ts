@@ -13,4 +13,5 @@ export interface AdminBroadcastInput {
      * @maxLength 500
      */
   message: string;
+  audioUrl?: string;
 }

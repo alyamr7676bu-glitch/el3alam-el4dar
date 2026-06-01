@@ -4,6 +4,7 @@ import {
   useAdminGiveMoney, useAdminSetPrice, useAdminResetPlayer, useAdminSetXp,
   useAdminBroadcast, useAdminCreateCompetition, useAdminEndCompetition, useAdminDeleteCompetition,
   useAdminReplyPrivateChat, useAdminAddMarketItem, useAdminRemoveMarketItem,
+  useAdminDeletePlayer, useAdminDeleteChatMessage,
   adminGetPrivateChats, adminGetPlayerChat,
 } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   DollarSign, TrendingUp, RotateCcw, Star, ShieldCheck,
   MessageCircle, Trophy, Send, Users, Megaphone, MessageSquare, ChevronLeft,
-  Crown, Swords, ShieldAlert, EyeOff, Gift,
+  Crown, Swords, ShieldAlert, EyeOff, Gift, Trash2, Mic, MicOff,
 } from "lucide-react";
 
 interface AdminPageProps {
@@ -309,6 +310,7 @@ function GiveAssetUI({ adminCode, players, market, showResult }: any) {
 function PlayersTab({ adminCode, players, showResult, refetchPlayers }: any) {
   const { toast } = useToast();
   const reset = useAdminResetPlayer();
+  const delPlayer = useAdminDeletePlayer();
   const err = (e: any) => toast({ title: "خطأ", description: e?.message, variant: "destructive" });
 
   return (
@@ -333,10 +335,19 @@ function PlayersTab({ adminCode, players, showResult, refetchPlayers }: any) {
                   {p.bankPassword && <span>باسورد: <span className="text-yellow-400">{p.bankPassword}</span></span>}
                 </div>
               </div>
-              <Button size="sm" variant="destructive" className="text-xs shrink-0 h-7 px-2" disabled={reset.isPending}
-                onClick={() => reset.mutate({ data: { code: adminCode, playerId: p.id } }, { onSuccess: showResult, onError: err })}>
-                إعادة تعيين
-              </Button>
+              <div className="flex gap-1 shrink-0">
+                <Button size="sm" variant="destructive" className="text-[10px] shrink-0 h-7 px-2" disabled={reset.isPending}
+                  onClick={() => reset.mutate({ data: { code: adminCode, playerId: p.id } }, { onSuccess: showResult, onError: err })}>
+                  إعادة تعيين
+                </Button>
+                <Button size="sm" variant="ghost" className="text-red-500 hover:bg-red-500/10 text-[10px] h-7 px-2" disabled={delPlayer.isPending}
+                  onClick={() => {
+                    if (!confirm(`هل أنت متأكد من حذف حساب ${p.username} نهائياً؟`)) return;
+                    delPlayer.mutate({ data: { code: adminCode, playerId: p.id } }, { onSuccess: r => { showResult(r); refetchPlayers(); }, onError: err });
+                  }}>
+                  <Trash2 className="w-3 h-3" />
+                </Button>
+              </div>
             </div>
           )) : <p className="text-sm text-muted-foreground text-center py-4">لا يوجد لاعبون</p>}
         </div>
@@ -600,17 +611,29 @@ function LeaderboardTab({ players }: any) {
 function GeneralChatTab({ adminCode, messages, refetchChat }: any) {
   const { toast } = useToast();
   const [text, setText] = useState("");
+  const [audioUrl, setAudioUrl] = useState("");
   const broadcast = useAdminBroadcast();
+  const delMessage = useAdminDeleteChatMessage();
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim()) return;
+    const trimmed = text.trim();
+    const trimmedAudio = audioUrl.trim();
+    if (!trimmed && !trimmedAudio) return;
     broadcast.mutate(
-      { data: { code: adminCode, message: text.trim() } },
-      { onSuccess: () => { setText(""); refetchChat(); }, onError: (e: any) => toast({ title: "خطأ", variant: "destructive" }) }
+      { data: { code: adminCode, message: trimmed, audioUrl: trimmedAudio } },
+      { onSuccess: () => { setText(""); setAudioUrl(""); refetchChat(); }, onError: (e: any) => toast({ title: "خطأ", variant: "destructive" }) }
+    );
+  };
+
+  const handleDelete = (id: number) => {
+    if (!confirm("هل أنت متأكد من حذف هذه الرسالة؟")) return;
+    delMessage.mutate(
+      { data: { code: adminCode, messageId: id } },
+      { onSuccess: () => refetchChat(), onError: (e: any) => toast({ title: "خطأ", variant: "destructive" }) }
     );
   };
 
@@ -635,19 +658,37 @@ function GeneralChatTab({ adminCode, messages, refetchChat }: any) {
                 {!isAdmin && <span className="text-[10px] text-muted-foreground px-1">{m.username}</span>}
                 <div className={`px-3 py-1.5 rounded-xl text-sm whitespace-pre-line ${isAdmin ? "bg-yellow-500/20 text-yellow-100 rounded-bl-xl rounded-br-sm" : "bg-card border border-border/50 rounded-br-xl rounded-bl-sm"}`}>
                   {m.message}
+                  {m.audioUrl && (
+                    <audio src={m.audioUrl} controls className="w-40 mt-1 block" />
+                  )}
+                  {m.imageUrl && (
+                    <img src={m.imageUrl} alt="" className="max-w-[200px] max-h-[160px] rounded-lg mt-1 object-cover" />
+                  )}
                 </div>
                 <span className="text-[9px] text-muted-foreground/60 px-1">{fmt(m.createdAt)}</span>
               </div>
+              <button onClick={() => handleDelete(m.id)} className="text-red-500 hover:text-red-400 shrink-0 opacity-0 hover:opacity-100 transition-opacity" title="حذف الرسالة">
+                <Trash2 className="w-3 h-3" />
+              </button>
             </div>
           );
         })}
         <div ref={bottomRef} />
       </div>
-      <form onSubmit={handleSend} className="flex gap-2 pt-2 border-t border-border">
-        <Input value={text} onChange={e => setText(e.target.value)} placeholder="اكتب رسالة كمشرف..." maxLength={500} className="flex-1 h-10 text-sm" disabled={broadcast.isPending} autoComplete="off" />
-        <Button type="submit" size="sm" className="h-10 w-10 p-0 bg-yellow-500 hover:bg-yellow-600 text-black" disabled={broadcast.isPending || !text.trim()}>
-          <Send className="w-4 h-4" />
-        </Button>
+      <form onSubmit={handleSend} className="flex flex-col gap-2 pt-2 border-t border-border">
+        {audioUrl && (
+          <div className="flex items-center gap-2 bg-muted/50 rounded-md px-2 py-1 text-xs">
+            <span className="text-muted-foreground">🎤 مرفق صوتي</span>
+            <button type="button" onClick={() => setAudioUrl("")} className="text-red-500 hover:text-red-400 ml-auto">إلغاء</button>
+          </div>
+        )}
+        <div className="flex gap-2">
+          <Input value={text} onChange={e => setText(e.target.value)} placeholder="اكتب رسالة كمشرف..." maxLength={500} className="flex-1 h-10 text-sm" disabled={broadcast.isPending} autoComplete="off" />
+          <Input value={audioUrl} onChange={e => setAudioUrl(e.target.value)} placeholder="رابط صوت..." className="h-10 text-sm w-40" disabled={broadcast.isPending} autoComplete="off" />
+          <Button type="submit" size="sm" className="h-10 w-10 p-0 bg-yellow-500 hover:bg-yellow-600 text-black" disabled={broadcast.isPending || (!text.trim() && !audioUrl.trim())}>
+            <Send className="w-4 h-4" />
+          </Button>
+        </div>
       </form>
     </div>
   );

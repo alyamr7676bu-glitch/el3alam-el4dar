@@ -24,7 +24,9 @@ import type {
   AdminAddMarketInput,
   AdminBroadcastInput,
   AdminCreateCompetitionInput,
+  AdminDeleteChatMessageInput,
   AdminDeleteCompetitionInput,
+  AdminDeletePlayerInput,
   AdminEndCompetitionInput,
   AdminGetCompetitionsParams,
   AdminGetPlayerChatParams,
@@ -2927,6 +2929,148 @@ export const useAdminDeleteCompetition = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAdminDeleteCompetitionMutationOptions(options));
+    }
+
+export const getAdminDeletePlayerUrl = () => {
+
+
+
+
+  return `/api/admin/delete-player`
+}
+
+/**
+ * @summary Admin fully deletes a player account
+ */
+export const adminDeletePlayer = async (adminDeletePlayerInput: AdminDeletePlayerInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getAdminDeletePlayerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminDeletePlayerInput,)
+  }
+);}
+
+
+
+
+export const getAdminDeletePlayerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeletePlayer>>, TError,{data: BodyType<AdminDeletePlayerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminDeletePlayer>>, TError,{data: BodyType<AdminDeletePlayerInput>}, TContext> => {
+
+const mutationKey = ['adminDeletePlayer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDeletePlayer>>, {data: BodyType<AdminDeletePlayerInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminDeletePlayer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminDeletePlayerMutationResult = NonNullable<Awaited<ReturnType<typeof adminDeletePlayer>>>
+    export type AdminDeletePlayerMutationBody = BodyType<AdminDeletePlayerInput>
+    export type AdminDeletePlayerMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin fully deletes a player account
+ */
+export const useAdminDeletePlayer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeletePlayer>>, TError,{data: BodyType<AdminDeletePlayerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminDeletePlayer>>,
+        TError,
+        {data: BodyType<AdminDeletePlayerInput>},
+        TContext
+      > => {
+      return useMutation(getAdminDeletePlayerMutationOptions(options));
+    }
+
+export const getAdminDeleteChatMessageUrl = () => {
+
+
+
+
+  return `/api/admin/delete-chat-message`
+}
+
+/**
+ * @summary Admin deletes a chat message
+ */
+export const adminDeleteChatMessage = async (adminDeleteChatMessageInput: AdminDeleteChatMessageInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getAdminDeleteChatMessageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminDeleteChatMessageInput,)
+  }
+);}
+
+
+
+
+export const getAdminDeleteChatMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteChatMessage>>, TError,{data: BodyType<AdminDeleteChatMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteChatMessage>>, TError,{data: BodyType<AdminDeleteChatMessageInput>}, TContext> => {
+
+const mutationKey = ['adminDeleteChatMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDeleteChatMessage>>, {data: BodyType<AdminDeleteChatMessageInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminDeleteChatMessage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminDeleteChatMessageMutationResult = NonNullable<Awaited<ReturnType<typeof adminDeleteChatMessage>>>
+    export type AdminDeleteChatMessageMutationBody = BodyType<AdminDeleteChatMessageInput>
+    export type AdminDeleteChatMessageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin deletes a chat message
+ */
+export const useAdminDeleteChatMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteChatMessage>>, TError,{data: BodyType<AdminDeleteChatMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminDeleteChatMessage>>,
+        TError,
+        {data: BodyType<AdminDeleteChatMessageInput>},
+        TContext
+      > => {
+      return useMutation(getAdminDeleteChatMessageMutationOptions(options));
     }
 
 export const getClaimSalaryUrl = () => {

@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Send, MessageCircle, MessageSquare, Image, Circle } from "lucide-react";
+import { Send, MessageCircle, MessageSquare, Image, Circle, Mic, MicOff } from "lucide-react";
 
 type Tab = "general" | "admin";
 
@@ -44,6 +44,9 @@ export default function ChatPage() {
 function GeneralChat({ playerId }: { playerId: number }) {
   const [text, setText] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [audioUrl, setAudioUrl] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [recorder, setRecorder] = useState<MediaRecorder | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const { data: messages = [], refetch } = useGetChatMessages({ query: { refetchInterval: 3000 } as any });
   const { data: players = [] } = useListPlayers({ query: { refetchInterval: 10000 } as any });
@@ -53,11 +56,38 @@ function GeneralChat({ playerId }: { playerId: number }) {
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim() && !imageUrl.trim()) return;
+    if (!text.trim() && !imageUrl.trim() && !audioUrl.trim()) return;
     if (!playerId) return;
     const payload: any = { data: { playerId, message: text.trim() } };
     if (imageUrl.trim()) payload.data.imageUrl = imageUrl.trim();
-    send.mutate(payload, { onSuccess: () => { setText(""); setImageUrl(""); refetch(); } });
+    if (audioUrl.trim()) payload.data.audioUrl = audioUrl.trim();
+    send.mutate(payload, { onSuccess: () => { setText(""); setImageUrl(""); setAudioUrl(""); refetch(); } });
+  };
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const r = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      r.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      r.onstop = () => {
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        setAudioUrl(url);
+        setRecording(false);
+        setRecorder(null);
+        stream.getTracks().forEach(t => t.stop());
+      };
+      r.start();
+      setRecorder(r);
+      setRecording(true);
+    } catch {
+      alert("لا يمكن الوصول للميكروفون — امنح الصلاحيات والميكروفون");
+    }
+  };
+
+  const stopRecording = () => {
+    recorder?.stop();
   };
 
   const fmt = (iso: string) => new Date(iso).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -105,6 +135,9 @@ function GeneralChat({ playerId }: { playerId: number }) {
                   "bg-card border border-border/50 rounded-br-2xl rounded-bl-sm"
                 }`}>
                   {m.message && <p>{m.message}</p>}
+                  {m.audioUrl && (
+                    <audio src={m.audioUrl} controls className="mt-1 w-48 block" />
+                  )}
                   {m.imageUrl && (
                     <img src={m.imageUrl} alt="screenshot" className="mt-1 rounded-lg max-w-[200px] max-h-[200px] object-cover" loading="lazy" />
                   )}
@@ -116,12 +149,23 @@ function GeneralChat({ playerId }: { playerId: number }) {
         })}
         <div ref={bottomRef} />
       </div>
-      <form onSubmit={handleSend} className="flex gap-2 pt-2 border-t border-border">
-        <Input value={text} onChange={e => setText(e.target.value)} placeholder="اكتب رسالتك..." maxLength={200} className="flex-1 h-10 text-sm bg-background/50" disabled={send.isPending} autoComplete="off" />
-        <Input value={imageUrl} onChange={e => setImageUrl(e.target.value)} placeholder="رابط صورة" className="w-32 h-10 text-sm bg-background/50" disabled={send.isPending} autoComplete="off" />
-        <Button type="submit" size="sm" className="h-10 w-10 p-0 shrink-0" disabled={send.isPending || (!text.trim() && !imageUrl.trim())}>
-          {imageUrl.trim() ? <Image className="w-4 h-4" /> : <Send className="w-4 h-4" />}
-        </Button>
+      <form onSubmit={handleSend} className="flex flex-col gap-2 pt-2 border-t border-border">
+        {audioUrl && (
+          <div className="flex items-center gap-2 bg-muted/50 rounded-md px-2 py-1 text-xs">
+            <span className="text-muted-foreground">🎤 مرفق صوتي</span>
+            <button type="button" onClick={() => setAudioUrl("")} className="text-red-500 hover:text-red-400 ml-auto">إلغاء</button>
+          </div>
+        )}
+        <div className="flex gap-2">
+          <Input value={text} onChange={e => setText(e.target.value)} placeholder="اكتب رسالتك..." maxLength={200} className="flex-1 h-10 text-sm bg-background/50" disabled={send.isPending} autoComplete="off" />
+          <Input value={imageUrl} onChange={e => setImageUrl(e.target.value)} placeholder="رابط صورة" className="w-32 h-10 text-sm bg-background/50" disabled={send.isPending} autoComplete="off" />
+          <button type="button" onClick={recording ? stopRecording : startRecording} className={`h-10 w-10 p-0 rounded-md flex items-center justify-center transition-colors ${recording ? "bg-red-500/20 text-red-500 hover:bg-red-500/30" : "bg-muted hover:bg-muted/80 text-muted-foreground"}`}>
+            {recording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+          </button>
+          <Button type="submit" size="sm" className="h-10 w-10 p-0 shrink-0" disabled={send.isPending || (!text.trim() && !imageUrl.trim() && !audioUrl.trim())}>
+            {imageUrl.trim() ? <Image className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+          </Button>
+        </div>
       </form>
     </>
   );

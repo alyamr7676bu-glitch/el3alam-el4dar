@@ -8,6 +8,7 @@ export const chatMessagesTable = pgTable("chat_messages", {
   username: text("username").notNull(),
   message: text("message").notNull(),
   imageUrl: text("image_url"),
+  audioUrl: text("audio_url"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

@@ -860,7 +860,8 @@ export const GetChatMessagesResponseItem = zod.object({
   "username": zod.string(),
   "message": zod.string(),
   "createdAt": zod.string(),
-  "imageUrl": zod.string().nullish()
+  "imageUrl": zod.string().nullish(),
+  "audioUrl": zod.string().nullish()
 })
 export const GetChatMessagesResponse = zod.array(GetChatMessagesResponseItem)
 
@@ -871,7 +872,8 @@ export const GetChatMessagesResponse = zod.array(GetChatMessagesResponseItem)
 export const SendChatMessageBody = zod.object({
   "playerId": zod.number(),
   "message": zod.string(),
-  "imageUrl": zod.string().optional()
+  "imageUrl": zod.string().optional(),
+  "audioUrl": zod.string().optional()
 })
 
 export const SendChatMessageResponse = zod.object({
@@ -880,7 +882,8 @@ export const SendChatMessageResponse = zod.object({
   "username": zod.string(),
   "message": zod.string(),
   "createdAt": zod.string(),
-  "imageUrl": zod.string().nullish()
+  "imageUrl": zod.string().nullish(),
+  "audioUrl": zod.string().nullish()
 })
 
 
@@ -1210,7 +1213,8 @@ export const GetPrivateChatResponse = zod.array(GetPrivateChatResponseItem)
 export const SendPrivateChatMessageBody = zod.object({
   "playerId": zod.number(),
   "message": zod.string(),
-  "imageUrl": zod.string().optional()
+  "imageUrl": zod.string().optional(),
+  "audioUrl": zod.string().optional()
 })
 
 export const SendPrivateChatMessageResponse = zod.object({
@@ -1311,7 +1315,8 @@ export const adminBroadcastBodyMessageMax = 500;
 
 export const AdminBroadcastBody = zod.object({
   "code": zod.string(),
-  "message": zod.string().min(1).max(adminBroadcastBodyMessageMax)
+  "message": zod.string().min(1).max(adminBroadcastBodyMessageMax),
+  "audioUrl": zod.string().optional()
 })
 
 export const AdminBroadcastResponse = zod.object({
@@ -1320,7 +1325,8 @@ export const AdminBroadcastResponse = zod.object({
   "username": zod.string(),
   "message": zod.string(),
   "createdAt": zod.string(),
-  "imageUrl": zod.string().nullish()
+  "imageUrl": zod.string().nullish(),
+  "audioUrl": zod.string().nullish()
 })
 
 
@@ -1429,6 +1435,100 @@ export const AdminDeleteCompetitionBody = zod.object({
 })
 
 export const AdminDeleteCompetitionResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Admin fully deletes a player account
+ */
+export const AdminDeletePlayerBody = zod.object({
+  "code": zod.string(),
+  "playerId": zod.number()
+})
+
+export const AdminDeletePlayerResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Admin deletes a chat message
+ */
+export const AdminDeleteChatMessageBody = zod.object({
+  "code": zod.string(),
+  "messageId": zod.number()
+})
+
+export const AdminDeleteChatMessageResponse = zod.object({
   "success": zod.boolean(),
   "message": zod.string(),
   "player": zod.object({

@@ -10,4 +10,5 @@ export interface SendChatInput {
   playerId: number;
   message: string;
   imageUrl?: string;
+  audioUrl?: string;
 }
