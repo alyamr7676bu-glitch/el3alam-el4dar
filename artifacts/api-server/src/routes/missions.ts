@@ -52,16 +52,16 @@ async function ensureMissionsSeeded() {
     { type: "daily", title: "المصرفي", description: "أودع مبلغاً في البنك", requirementType: "bank_deposit", requirementCount: 1, reward: 15, rewardType: "cash" },
     { type: "daily", title: "بائع اليوم", description: "بع أصلاً واحداً من استثماراتك", requirementType: "invest_sell", requirementCount: 1, reward: 20, rewardType: "cash" },
     { type: "daily", title: "نشاط السوق", description: "اشترِ أصلاً واحداً من السوق", requirementType: "invest_buy", requirementCount: 1, reward: 15, rewardType: "cash" },
-    // Weekly missions
-    { type: "weekly", title: "عصابة اللصوص", description: "اسرق بنجاح 3 مرات هذا الأسبوع", requirementType: "steal_success", requirementCount: 3, reward: 100, rewardType: "cash" },
-    { type: "weekly", title: "المحقق المميز", description: "اكتشف السارق 3 مرات هذا الأسبوع", requirementType: "court_success", requirementCount: 3, reward: 100, rewardType: "cash" },
-    { type: "weekly", title: "المنافس", description: "شارك في 3 مسابقات هذا الأسبوع", requirementType: "comp_participate", requirementCount: 3, reward: 30, rewardType: "cash" },
-    { type: "weekly", title: "بطل المسابقات", description: "افوز في 3 مسابقات هذا الأسبوع", requirementType: "comp_win", requirementCount: 3, reward: 50, rewardType: "cash" },
-    { type: "weekly", title: "التاجر الذكي", description: "تداول وانجح 5 مرات هذا الأسبوع", requirementType: "trade_win", requirementCount: 5, reward: 50, rewardType: "cash" },
-    { type: "weekly", title: "ملك التداول", description: "تداول 10 مرات هذا الأسبوع", requirementType: "trade_any", requirementCount: 10, reward: 50, rewardType: "cash" },
-    { type: "weekly", title: "المواظب", description: "كن أونلاين 10 ساعات هذا الأسبوع", requirementType: "online_hours", requirementCount: 600, reward: 250, rewardType: "cash" },
-    { type: "weekly", title: "المستثمر", description: "اشترِ 5 أصول من السوق هذا الأسبوع", requirementType: "invest_buy", requirementCount: 5, reward: 75, rewardType: "cash" },
-    { type: "weekly", title: "البنكي المحترف", description: "أودع في البنك 3 مرات هذا الأسبوع", requirementType: "bank_deposit", requirementCount: 3, reward: 40, rewardType: "cash" },
+    // Weekly missions (hard)
+    { type: "weekly", title: "عصابة اللصوص", description: "اسرق بنجاح 7 مرات هذا الأسبوع", requirementType: "steal_success", requirementCount: 7, reward: 300, rewardType: "cash" },
+    { type: "weekly", title: "المحقق المميز", description: "اكتشف السارق 7 مرات هذا الأسبوع", requirementType: "court_success", requirementCount: 7, reward: 300, rewardType: "cash" },
+    { type: "weekly", title: "المنافس", description: "شارك في 10 مسابقات هذا الأسبوع", requirementType: "comp_participate", requirementCount: 10, reward: 150, rewardType: "cash" },
+    { type: "weekly", title: "بطل المسابقات", description: "افوز في 7 مسابقات هذا الأسبوع", requirementType: "comp_win", requirementCount: 7, reward: 250, rewardType: "cash" },
+    { type: "weekly", title: "التاجر الذكي", description: "تداول وانجح 15 مرة هذا الأسبوع", requirementType: "trade_win", requirementCount: 15, reward: 200, rewardType: "cash" },
+    { type: "weekly", title: "ملك التداول", description: "تداول 25 مرة هذا الأسبوع", requirementType: "trade_any", requirementCount: 25, reward: 200, rewardType: "cash" },
+    { type: "weekly", title: "المواظب", description: "كن أونلاين 30 ساعة هذا الأسبوع", requirementType: "online_hours", requirementCount: 1800, reward: 500, rewardType: "cash" },
+    { type: "weekly", title: "المستثمر", description: "اشترِ 15 أصلاً من السوق هذا الأسبوع", requirementType: "invest_buy", requirementCount: 15, reward: 300, rewardType: "cash" },
+    { type: "weekly", title: "البنكي المحترف", description: "أودع في البنك 10 مرات هذا الأسبوع", requirementType: "bank_deposit", requirementCount: 10, reward: 150, rewardType: "cash" },
   ]);
 }
 

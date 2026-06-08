@@ -23,7 +23,7 @@ async function ensureMarketSeeded() {
 }
 
 const HALF_HOUR_MS = 30 * 60 * 1000;
-const MIN_PRICE = 10;
+const MIN_PRICE = 100;
 
 async function fluctuatePrices() {
   try {
