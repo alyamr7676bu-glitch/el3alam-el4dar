@@ -324,6 +324,117 @@ export interface UpdateProfileInput {
   imageUrl?: string;
 }
 
+export interface Gang {
+  id: number;
+  name: string;
+  type: string;
+  xp: number;
+  level: number;
+  memberCount: number;
+  createdAt: string;
+}
+
+export interface GangMemberDetail {
+  playerId: number;
+  username: string;
+  role: string;
+  joinedAt: string;
+}
+
+export interface GangDetail {
+  id: number;
+  name: string;
+  type: string;
+  xp: number;
+  level: number;
+  creatorId: number;
+  members: GangMemberDetail[];
+  createdAt: string;
+}
+
+export interface GangInvite {
+  inviteId: number;
+  gangId: number;
+  gangName: string;
+  gangType: string;
+  invitedBy: string;
+  createdAt: string;
+}
+
+export interface CreateGangInput {
+  playerId: number;
+  /**
+     * @minLength 2
+     * @maxLength 30
+     */
+  name: string;
+  type: string;
+}
+
+export interface GangInviteInput {
+  inviterId: number;
+  targetPlayerId: number;
+}
+
+export interface RespondGangInviteInput {
+  playerId: number;
+  inviteId: number;
+  accept: boolean;
+}
+
+export interface PlayerMission {
+  id: number;
+  type: string;
+  title: string;
+  description: string;
+  requirementType: string;
+  requirementCount: number;
+  reward: number;
+  rewardType: string;
+  progress: number;
+  completed: boolean;
+  claimed: boolean;
+  periodStart: string;
+}
+
+export interface ClaimMissionInput {
+  playerId: number;
+  missionId: number;
+}
+
+export interface PendingPlayer {
+  id: number;
+  username: string;
+  requestedAt: string;
+}
+
+export interface AdminPendingPlayerInput {
+  code: string;
+  pendingId: number;
+}
+
+export interface AdminPlayerFull {
+  id: number;
+  username: string;
+  cash: number;
+  bankBalance: number;
+  xp: number;
+  level: number;
+  hasHacker: boolean;
+  /** @nullable */
+  protectionUntil?: string | null;
+  hasBankAccount: boolean;
+  bankPassword?: string;
+  loanAmount: number;
+  loanRepaid: boolean;
+  /** @nullable */
+  gangId?: number | null;
+  /** @nullable */
+  gangName?: string | null;
+  /** @nullable */
+  gangType?: string | null;
+}
+
 export type GetPrivateChatParams = {
 playerId: number;
 };
@@ -338,6 +449,14 @@ playerId: number;
 };
 
 export type AdminGetCompetitionsParams = {
+code: string;
+};
+
+export type ListPendingPlayersParams = {
+code: string;
+};
+
+export type ListPlayersFullParams = {
 code: string;
 };
 

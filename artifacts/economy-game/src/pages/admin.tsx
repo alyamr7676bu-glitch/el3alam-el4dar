@@ -5,6 +5,7 @@ import {
   useAdminBroadcast, useAdminCreateCompetition, useAdminEndCompetition, useAdminDeleteCompetition,
   useAdminReplyPrivateChat, useAdminAddMarketItem, useAdminRemoveMarketItem,
   useAdminDeletePlayer, useAdminDeleteChatMessage,
+  useListPlayersFull, useListPendingPlayers, useApprovePlayer, useRejectPlayer,
   adminGetPrivateChats, adminGetPlayerChat,
 } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import {
   DollarSign, TrendingUp, RotateCcw, Star, ShieldCheck,
   MessageCircle, Trophy, Send, Users, Megaphone, MessageSquare, ChevronLeft,
   Crown, Swords, ShieldAlert, EyeOff, Gift, Trash2, Mic, MicOff,
+  UserCheck, UserX, Clock, Eye,
 } from "lucide-react";
 
 interface AdminPageProps {
@@ -24,20 +26,22 @@ interface AdminPageProps {
   onLogout: () => void;
 }
 
-type Tab = "money" | "players" | "leaderboard" | "competitions" | "chat" | "private";
+type Tab = "money" | "players" | "leaderboard" | "competitions" | "chat" | "private" | "pending";
 
 export default function AdminPage({ adminCode, onLogout }: AdminPageProps) {
   const { toast } = useToast();
   const [tab, setTab] = useState<Tab>("money");
 
   const { data: players, refetch: refetchPlayers } = useListPlayers({ query: { refetchInterval: 8000 } as any });
+  const { data: playersFull = [], refetch: refetchPlayersFull } = useListPlayersFull({ code: adminCode }, { query: { refetchInterval: 10000 } as any });
+  const { data: pendingPlayers = [], refetch: refetchPending } = useListPendingPlayers({ code: adminCode }, { query: { refetchInterval: 8000 } as any });
   const { data: market, refetch: refetchMarket } = useGetMarket({ query: { refetchInterval: 8000 } as any });
   const { data: generalChat = [], refetch: refetchChat } = useGetChatMessages({ query: { refetchInterval: 4000 } as any });
   const { data: competitions = [], refetch: refetchComps } = useGetCompetitions({ query: { refetchInterval: 6000 } as any });
 
   const showResult = (res: { success: boolean; message: string }) => {
     toast({ title: res.message, variant: res.success ? "default" : "destructive" });
-    refetchPlayers(); refetchMarket(); refetchComps();
+    refetchPlayers(); refetchMarket(); refetchComps(); refetchPlayersFull(); refetchPending();
   };
 
   return (
@@ -60,6 +64,7 @@ export default function AdminPage({ adminCode, onLogout }: AdminPageProps) {
           { id: "players",      label: "اللاعبون",   icon: Users        },
           { id: "leaderboard",  label: "الترتيب",    icon: Crown        },
           { id: "competitions", label: "مسابقات",    icon: Trophy       },
+          { id: "pending",      label: "طلبات",      icon: UserCheck    },
           { id: "private",      label: "شات خاص",    icon: MessageSquare },
           { id: "chat",         label: "الشات العام", icon: Megaphone    },
         ] as { id: Tab; label: string; icon: any }[]).map(({ id, label, icon: Icon }) => (
@@ -74,6 +79,11 @@ export default function AdminPage({ adminCode, onLogout }: AdminPageProps) {
           >
             <Icon className="w-3.5 h-3.5" />
             {label}
+            {id === "pending" && (pendingPlayers as any[]).length > 0 && (
+              <span className="bg-red-500 text-white text-[9px] rounded-full w-4 h-4 flex items-center justify-center font-black">
+                {(pendingPlayers as any[]).length}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -81,8 +91,9 @@ export default function AdminPage({ adminCode, onLogout }: AdminPageProps) {
       <div className="max-w-3xl mx-auto p-3 space-y-4">
         {tab === "money"        && <MoneyTab        adminCode={adminCode} players={players ?? []} market={market ?? []} showResult={showResult} refetchMarket={refetchMarket} />}
         {tab === "players"      && <PlayersTab      adminCode={adminCode} players={players ?? []} showResult={showResult} refetchPlayers={refetchPlayers} />}
-        {tab === "leaderboard"  && <LeaderboardTab  players={players ?? []} />}
+        {tab === "leaderboard"  && <LeaderboardTab  players={playersFull as any[]} />}
         {tab === "competitions" && <CompetitionsTab adminCode={adminCode} players={players ?? []} competitions={competitions} showResult={showResult} refetchComps={refetchComps} />}
+        {tab === "pending"      && <PendingPlayersTab adminCode={adminCode} pending={pendingPlayers as any[]} showResult={showResult} refetchPending={refetchPending} />}
         {tab === "private"      && <PrivateChatTab  adminCode={adminCode} />}
         {tab === "chat"         && <GeneralChatTab  adminCode={adminCode} messages={generalChat} refetchChat={refetchChat} />}
       </div>
@@ -552,22 +563,20 @@ function PrivateChatTab({ adminCode }: { adminCode: string }) {
   );
 }
 
-// ── General Chat Tab ──────────────────────────────────────────────────────────
-// Leaderboard Tab (inline, admin view)
+// ── Leaderboard Tab (admin – shows real balances via /admin/players-full) ─────
 function LeaderboardTab({ players }: any) {
-  const sortedPlayers = [...players].sort((a: any, b: any) => {
-    if (!a.balanceHidden && !b.balanceHidden)
-      return (b.cash + b.bankBalance) - (a.cash + a.bankBalance);
-    if (a.balanceHidden && !b.balanceHidden) return 1;
-    if (!a.balanceHidden && b.balanceHidden) return -1;
-    return b.level - a.level;
-  });
+  const sortedPlayers = [...players].sort((a: any, b: any) =>
+    (b.cash + b.bankBalance) - (a.cash + a.bankBalance)
+  );
 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 mb-3">
         <Crown className="w-4 h-4 text-yellow-400" />
         <span className="font-bold">قائمة أغنياء المدينة</span>
+        <Badge variant="secondary" className="text-[10px] mr-auto flex items-center gap-1">
+          <Eye className="w-3 h-3" /> أرصدة حقيقية
+        </Badge>
       </div>
       {sortedPlayers.map((player: any, idx: number) => (
         <Card key={player.id} className="bg-card/50 border-border/50 overflow-hidden">
@@ -582,21 +591,21 @@ function LeaderboardTab({ players }: any) {
                 {player.protectionUntil && new Date(player.protectionUntil) > new Date() && (
                   <ShieldAlert className="w-3.5 h-3.5 text-blue-500" />
                 )}
+                {player.gangName && (
+                  <Badge variant="outline" className="text-[9px] px-1">{player.gangName}</Badge>
+                )}
               </div>
-              <div className="flex gap-2 text-xs">
+              <div className="flex gap-2 text-xs flex-wrap">
                 <Badge variant="outline" className="text-muted-foreground text-[10px] px-1">مستوى {player.level}</Badge>
-                <Badge variant="secondary" className="bg-secondary/10 text-secondary-foreground text-[10px] px-1">{player.job}</Badge>
+                {!player.loanRepaid && (
+                  <Badge variant="destructive" className="text-[10px] px-1">قرض غير مسدد</Badge>
+                )}
               </div>
             </div>
-            <div className="text-left font-mono">
-              {player.balanceHidden ? (
-                <div className="flex items-center gap-1 text-muted-foreground font-bold text-sm">
-                  <EyeOff className="w-3.5 h-3.5 text-blue-400" />
-                  <span className="text-blue-400 text-xs">مخفي</span>
-                </div>
-              ) : (
-                <div className="text-green-500 font-bold text-sm">${player.cash + player.bankBalance}</div>
-              )}
+            <div className="text-left font-mono space-y-0.5">
+              <div className="text-green-500 font-bold text-sm">${Math.round(player.cash + player.bankBalance)}</div>
+              <div className="text-[10px] text-muted-foreground">نقدي: ${Math.round(player.cash)}</div>
+              <div className="text-[10px] text-blue-400">بنك: ${Math.round(player.bankBalance)}</div>
             </div>
           </div>
         </Card>
@@ -604,6 +613,86 @@ function LeaderboardTab({ players }: any) {
       {!sortedPlayers.length && (
         <p className="text-sm text-muted-foreground text-center py-8">لا يوجد لاعبين حتى الآن</p>
       )}
+    </div>
+  );
+}
+
+// ── Pending Players Tab ────────────────────────────────────────────────────────
+function PendingPlayersTab({ adminCode, pending, showResult, refetchPending }: any) {
+  const { toast } = useToast();
+  const approvePlayer = useApprovePlayer();
+  const rejectPlayer = useRejectPlayer();
+
+  const handleApprove = (pendingId: number) => {
+    approvePlayer.mutate(
+      { data: { code: adminCode, pendingId } },
+      { onSuccess: r => { showResult(r); refetchPending(); }, onError: () => toast({ title: "خطأ", variant: "destructive" }) }
+    );
+  };
+
+  const handleReject = (pendingId: number, username: string) => {
+    if (!confirm(`هل أنت متأكد من رفض طلب "${username}"؟`)) return;
+    rejectPlayer.mutate(
+      { data: { code: adminCode, pendingId } },
+      { onSuccess: r => { showResult(r); refetchPending(); }, onError: () => toast({ title: "خطأ", variant: "destructive" }) }
+    );
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 mb-3">
+        <UserCheck className="w-4 h-4 text-yellow-400" />
+        <span className="font-bold">طلبات إنشاء الحساب</span>
+        <Badge variant={pending.length > 0 ? "destructive" : "secondary"} className="text-[10px] mr-auto">
+          {pending.length} طلب معلق
+        </Badge>
+      </div>
+
+      {pending.length === 0 && (
+        <Card className="border-border/30 bg-card/60">
+          <CardContent className="p-6 text-center text-sm text-muted-foreground">
+            <UserCheck className="w-8 h-8 mx-auto mb-2 text-green-400 opacity-60" />
+            لا توجد طلبات معلقة حالياً
+          </CardContent>
+        </Card>
+      )}
+
+      {pending.map((p: any) => (
+        <Card key={p.id} className="border-yellow-500/20 bg-yellow-900/5">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="font-bold text-sm">{p.username}</div>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
+                  <Clock className="w-3 h-3" />
+                  {new Date(p.requestedAt).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" })}
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  className="bg-green-600 hover:bg-green-700 text-white h-8 px-3 text-xs"
+                  onClick={() => handleApprove(p.id)}
+                  disabled={approvePlayer.isPending || rejectPlayer.isPending}
+                >
+                  <UserCheck className="w-3.5 h-3.5 ml-1" />
+                  قبول
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-red-500/50 text-red-400 hover:bg-red-900/10 h-8 px-3 text-xs"
+                  onClick={() => handleReject(p.id, p.username)}
+                  disabled={approvePlayer.isPending || rejectPlayer.isPending}
+                >
+                  <UserX className="w-3.5 h-3.5 ml-1" />
+                  رفض
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

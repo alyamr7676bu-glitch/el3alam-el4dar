@@ -1883,3 +1883,461 @@ export const UpdateProfileResponse = zod.object({
 })
 
 
+/**
+ * @summary List all gangs and alliances
+ */
+export const ListGangsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "type": zod.string(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "memberCount": zod.number(),
+  "createdAt": zod.string()
+})
+export const ListGangsResponse = zod.array(ListGangsResponseItem)
+
+
+/**
+ * @summary Create a new gang or alliance (costs 3000$)
+ */
+export const createGangBodyNameMin = 2;
+export const createGangBodyNameMax = 30;
+
+
+
+export const CreateGangBody = zod.object({
+  "playerId": zod.number(),
+  "name": zod.string().min(createGangBodyNameMin).max(createGangBodyNameMax),
+  "type": zod.string()
+})
+
+export const CreateGangResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Invite a player to your gang/alliance
+ */
+export const InviteToGangBody = zod.object({
+  "inviterId": zod.number(),
+  "targetPlayerId": zod.number()
+})
+
+export const InviteToGangResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Accept or reject a gang invitation
+ */
+export const RespondGangInviteBody = zod.object({
+  "playerId": zod.number(),
+  "inviteId": zod.number(),
+  "accept": zod.boolean()
+})
+
+export const RespondGangInviteResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Leave current gang/alliance
+ */
+export const LeaveGangBody = zod.object({
+  "playerId": zod.number()
+})
+
+export const LeaveGangResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Get pending gang invites for a player
+ */
+export const GetGangInvitesParams = zod.object({
+  "playerId": zod.coerce.number()
+})
+
+export const GetGangInvitesResponseItem = zod.object({
+  "inviteId": zod.number(),
+  "gangId": zod.number(),
+  "gangName": zod.string(),
+  "gangType": zod.string(),
+  "invitedBy": zod.string(),
+  "createdAt": zod.string()
+})
+export const GetGangInvitesResponse = zod.array(GetGangInvitesResponseItem)
+
+
+/**
+ * @summary Get gang/alliance details with members
+ */
+export const GetGangParams = zod.object({
+  "gangId": zod.coerce.number()
+})
+
+export const GetGangResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "type": zod.string(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "creatorId": zod.number(),
+  "members": zod.array(zod.object({
+  "playerId": zod.number(),
+  "username": zod.string(),
+  "role": zod.string(),
+  "joinedAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Get current daily and weekly missions for a player
+ */
+export const GetPlayerMissionsParams = zod.object({
+  "playerId": zod.coerce.number()
+})
+
+export const GetPlayerMissionsResponseItem = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "requirementType": zod.string(),
+  "requirementCount": zod.number(),
+  "reward": zod.number(),
+  "rewardType": zod.string(),
+  "progress": zod.number(),
+  "completed": zod.boolean(),
+  "claimed": zod.boolean(),
+  "periodStart": zod.string()
+})
+export const GetPlayerMissionsResponse = zod.array(GetPlayerMissionsResponseItem)
+
+
+/**
+ * @summary Claim reward for a completed mission
+ */
+export const ClaimMissionBody = zod.object({
+  "playerId": zod.number(),
+  "missionId": zod.number()
+})
+
+export const ClaimMissionResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary List pending player account requests
+ */
+export const ListPendingPlayersQueryParams = zod.object({
+  "code": zod.coerce.string()
+})
+
+export const ListPendingPlayersResponseItem = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "requestedAt": zod.string()
+})
+export const ListPendingPlayersResponse = zod.array(ListPendingPlayersResponseItem)
+
+
+/**
+ * @summary Approve a pending player account
+ */
+export const ApprovePlayerBody = zod.object({
+  "code": zod.string(),
+  "pendingId": zod.number()
+})
+
+export const ApprovePlayerResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary Reject a pending player account request
+ */
+export const RejectPlayerBody = zod.object({
+  "code": zod.string(),
+  "pendingId": zod.number()
+})
+
+export const RejectPlayerResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
+ * @summary List all players with real (unmasked) balances
+ */
+export const ListPlayersFullQueryParams = zod.object({
+  "code": zod.coerce.string()
+})
+
+export const ListPlayersFullResponseItem = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "hasHacker": zod.boolean(),
+  "protectionUntil": zod.string().nullish(),
+  "hasBankAccount": zod.boolean(),
+  "bankPassword": zod.string().optional(),
+  "loanAmount": zod.number(),
+  "loanRepaid": zod.boolean(),
+  "gangId": zod.number().nullish(),
+  "gangName": zod.string().nullish(),
+  "gangType": zod.string().nullish()
+})
+export const ListPlayersFullResponse = zod.array(ListPlayersFullResponseItem)
+
+

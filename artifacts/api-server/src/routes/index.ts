@@ -8,6 +8,8 @@ import { adminRouter } from "./admin";
 import { chatRouter } from "./chat";
 import { privateChatRouter } from "./privateChat";
 import { competitionsRouter } from "./competitions";
+import { gangsRouter } from "./gangs";
+import { missionsRouter } from "./missions";
 
 const router: IRouter = Router();
 
@@ -18,6 +20,8 @@ router.use("/game/events", eventsRouter);
 router.use("/game/chat", chatRouter);
 router.use("/game/private-chat", privateChatRouter);
 router.use("/game/competitions", competitionsRouter);
+router.use("/game/gangs", gangsRouter);
+router.use("/game/missions", missionsRouter);
 router.use("/game", gameRouter);
 router.use("/admin", adminRouter);
 

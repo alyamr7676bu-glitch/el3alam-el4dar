@@ -8,6 +8,9 @@ import {
   privateMessagesTable,
   chatMessagesTable,
   competitionsTable,
+  pendingPlayersTable,
+  gangMembersTable,
+  gangsTable,
 } from "@workspace/db";
 import { eq, desc, asc, sql, and } from "drizzle-orm";
 import {
@@ -344,15 +347,85 @@ adminRouter.post("/delete-player", async (req, res) => {
 });
 
 // POST /admin/delete-chat-message
-// Delete any chat message by ID
 adminRouter.post("/delete-chat-message", async (req, res) => {
   const { code, messageId } = req.body;
   if (!verifyCode(code, res)) return;
   if (!messageId) { res.status(400).json({ success: false, message: "بيانات غير صحيحة" }); return; }
-
   const msg = await db.select().from(chatMessagesTable).where(eq(chatMessagesTable.id, messageId)).then(r => r[0] ?? null);
   if (!msg) { res.json({ success: false, message: "الرسالة غير موجودة" }); return; }
-
   await db.delete(chatMessagesTable).where(eq(chatMessagesTable.id, messageId));
   res.json({ success: true, message: "تم حذف الرسالة" });
+});
+
+// ── Pending Player Approvals ──────────────────────────────────────────────────
+
+// GET /admin/pending-players
+adminRouter.get("/pending-players", async (req, res) => {
+  if (!verifyCode(req.query.code as string, res)) return;
+  const rows = await db.select().from(pendingPlayersTable).orderBy(asc(pendingPlayersTable.requestedAt));
+  res.json(rows.map(r => ({ id: r.id, username: r.username, requestedAt: r.requestedAt.toISOString() })));
+});
+
+// POST /admin/approve-player
+adminRouter.post("/approve-player", async (req, res) => {
+  const { code, pendingId } = req.body;
+  if (!verifyCode(code, res)) return;
+  if (!pendingId) { res.status(400).json({ success: false, message: "بيانات غير صحيحة" }); return; }
+
+  const pending = await db.select().from(pendingPlayersTable).where(eq(pendingPlayersTable.id, pendingId)).then(r => r[0] ?? null);
+  if (!pending) { res.json({ success: false, message: "الطلب غير موجود" }); return; }
+
+  // Check no duplicate username
+  const exists = await db.select().from(playersTable).where(eq(playersTable.username, pending.username)).then(r => r[0] ?? null);
+  if (exists) {
+    await db.delete(pendingPlayersTable).where(eq(pendingPlayersTable.id, pendingId));
+    res.json({ success: false, message: "اسم المستخدم محجوز بالفعل — تم حذف الطلب" }); return;
+  }
+
+  const [player] = await db.insert(playersTable).values({ username: pending.username, password: pending.password, cash: 100, bankBalance: 0 }).returning();
+  await db.insert(gameEventsTable).values({ type: "join", description: `${pending.username} انضم للعبة بعد موافقة المشرف`, relatedPlayerId: player.id });
+  await db.delete(pendingPlayersTable).where(eq(pendingPlayersTable.id, pendingId));
+
+  res.json({ success: true, message: `تمت الموافقة على ${pending.username}! يمكنه تسجيل الدخول الآن.` });
+});
+
+// POST /admin/reject-player
+adminRouter.post("/reject-player", async (req, res) => {
+  const { code, pendingId } = req.body;
+  if (!verifyCode(code, res)) return;
+  if (!pendingId) { res.status(400).json({ success: false, message: "بيانات غير صحيحة" }); return; }
+  const pending = await db.select().from(pendingPlayersTable).where(eq(pendingPlayersTable.id, pendingId)).then(r => r[0] ?? null);
+  if (!pending) { res.json({ success: false, message: "الطلب غير موجود" }); return; }
+  await db.delete(pendingPlayersTable).where(eq(pendingPlayersTable.id, pendingId));
+  res.json({ success: true, message: `تم رفض طلب ${pending.username}` });
+});
+
+// GET /admin/players-full — player list with real balances (bypasses protection mask)
+adminRouter.get("/players-full", async (req, res) => {
+  if (!verifyCode(req.query.code as string, res)) return;
+  const players = await db.select().from(playersTable).orderBy(desc(playersTable.xp));
+
+  const result = await Promise.all(players.map(async p => {
+    const gangMember = p.gangId ? await db.select().from(gangMembersTable).where(eq(gangMembersTable.playerId, p.id)).then(r => r[0] ?? null) : null;
+    const gang = p.gangId ? await db.select().from(gangsTable).where(eq(gangsTable.id, p.gangId)).then(r => r[0] ?? null) : null;
+    return {
+      id: p.id,
+      username: p.username,
+      cash: p.cash,
+      bankBalance: p.bankBalance,
+      xp: p.xp,
+      level: p.level,
+      job: p.level,
+      hasHacker: !!(p.hackerUntil && new Date(p.hackerUntil) > new Date()),
+      protectionUntil: p.protectionUntil?.toISOString() ?? null,
+      hasBankAccount: p.hasBankAccount,
+      bankPassword: p.bankPassword,
+      loanAmount: p.loanAmount,
+      loanRepaid: p.loanRepaid,
+      gangId: p.gangId ?? null,
+      gangName: gang?.name ?? null,
+      gangType: gang?.type ?? null,
+    };
+  }));
+  res.json(result);
 });

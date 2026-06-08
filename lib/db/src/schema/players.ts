@@ -25,6 +25,9 @@ export const playersTable = pgTable("players", {
   loanAmount: real("loan_amount").notNull().default(0),
   loanTakenAt: timestamp("loan_taken_at"),
   loanRepaid: boolean("loan_repaid").notNull().default(true),
+  gangId: integer("gang_id"),
+  onlineMinutesThisWeek: integer("online_minutes_this_week").notNull().default(0),
+  lastOnlineWeekStart: timestamp("last_online_week_start"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

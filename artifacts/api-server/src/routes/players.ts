@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { playersTable, playerInvestmentsTable, gameEventsTable } from "@workspace/db";
+import { playersTable, playerInvestmentsTable, gameEventsTable, pendingPlayersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
 import {
@@ -95,7 +95,7 @@ playersRouter.post("/join", async (req, res) => {
   res.json(await buildPlayerResponse(player));
 });
 
-// POST /players/register
+// POST /players/register — creates a pending approval request; admin must approve before the player can login
 playersRouter.post("/register", async (req, res) => {
   const parsed = RegisterPlayerBody.safeParse(req.body);
   if (!parsed.success) {
@@ -104,18 +104,24 @@ playersRouter.post("/register", async (req, res) => {
   }
   const { username, password } = parsed.data;
 
-  const existing = await db.select().from(playersTable).where(eq(playersTable.username, username)).then(r => r[0] ?? null);
-  if (existing) {
+  // Check existing approved player
+  const existingPlayer = await db.select().from(playersTable).where(eq(playersTable.username, username)).then(r => r[0] ?? null);
+  if (existingPlayer) {
     res.json({ success: false, message: "اسم المستخدم محجوز، اختر اسماً آخر" });
     return;
   }
 
+  // Check existing pending request
+  const existingPending = await db.select().from(pendingPlayersTable).where(eq(pendingPlayersTable.username, username)).then(r => r[0] ?? null);
+  if (existingPending) {
+    res.json({ success: false, message: "طلبك قيد المراجعة من قِبَل المشرف. يُرجى الانتظار ✋" });
+    return;
+  }
+
   const hashed = await bcrypt.hash(password, 10);
-  const [player] = await db.insert(playersTable).values({ username, password: hashed, cash: 100, bankBalance: 0 }).returning();
+  await db.insert(pendingPlayersTable).values({ username, password: hashed });
 
-  await db.insert(gameEventsTable).values({ type: "join", description: `${username} انضم للعبة بـ 100$`, relatedPlayerId: player.id });
-
-  res.json({ success: true, message: "تم إنشاء الحساب!", player: await buildPlayerResponse(player) });
+  res.json({ success: true, message: "✅ تم إرسال طلبك! سيتحقق المشرف منه قريباً ويفعّل حسابك. تواصل معه لمتابعة الطلب." });
 });
 
 // POST /players/login

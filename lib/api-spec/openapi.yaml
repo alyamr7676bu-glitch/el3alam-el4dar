@@ -935,6 +935,260 @@ paths:
               schema:
                 $ref: "#/components/schemas/ActionResult"
 
+  # ── Gangs & Alliances ─────────────────────────────────────────────────────
+  /game/gangs:
+    get:
+      operationId: listGangs
+      tags: [game]
+      summary: List all gangs and alliances
+      responses:
+        "200":
+          description: List of gangs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Gang"
+
+  /game/gangs/create:
+    post:
+      operationId: createGang
+      tags: [game]
+      summary: Create a new gang or alliance (costs 3000$)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGangInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/gangs/invite:
+    post:
+      operationId: inviteToGang
+      tags: [game]
+      summary: Invite a player to your gang/alliance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GangInviteInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/gangs/respond-invite:
+    post:
+      operationId: respondGangInvite
+      tags: [game]
+      summary: Accept or reject a gang invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RespondGangInviteInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/gangs/leave:
+    post:
+      operationId: leaveGang
+      tags: [game]
+      summary: Leave current gang/alliance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerAction"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /game/gangs/invites/{playerId}:
+    get:
+      operationId: getGangInvites
+      tags: [game]
+      summary: Get pending gang invites for a player
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of pending invites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GangInvite"
+
+  /game/gangs/{gangId}:
+    get:
+      operationId: getGang
+      tags: [game]
+      summary: Get gang/alliance details with members
+      parameters:
+        - name: gangId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Gang details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GangDetail"
+
+  # ── Missions ──────────────────────────────────────────────────────────────
+  /game/missions/{playerId}:
+    get:
+      operationId: getPlayerMissions
+      tags: [game]
+      summary: Get current daily and weekly missions for a player
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Player missions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlayerMission"
+
+  /game/missions/claim:
+    post:
+      operationId: claimMission
+      tags: [game]
+      summary: Claim reward for a completed mission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimMissionInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  # ── Admin Pending Players ─────────────────────────────────────────────────
+  /admin/pending-players:
+    get:
+      operationId: listPendingPlayers
+      tags: [admin]
+      summary: List pending player account requests
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Pending players
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PendingPlayer"
+
+  /admin/approve-player:
+    post:
+      operationId: approvePlayer
+      tags: [admin]
+      summary: Approve a pending player account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminPendingPlayerInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /admin/reject-player:
+    post:
+      operationId: rejectPlayer
+      tags: [admin]
+      summary: Reject a pending player account request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminPendingPlayerInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /admin/players-full:
+    get:
+      operationId: listPlayersFull
+      tags: [admin]
+      summary: List all players with real (unmasked) balances
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full player list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminPlayerFull"
+
 components:
   schemas:
     HealthStatus:
@@ -1467,3 +1721,201 @@ components:
           maxLength: 20
         imageUrl:
           type: string
+
+    Gang:
+      type: object
+      required: [id, name, type, xp, level, memberCount, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        memberCount:
+          type: integer
+        createdAt:
+          type: string
+
+    GangMemberDetail:
+      type: object
+      required: [playerId, username, role, joinedAt]
+      properties:
+        playerId:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+        joinedAt:
+          type: string
+
+    GangDetail:
+      type: object
+      required: [id, name, type, xp, level, creatorId, members, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        creatorId:
+          type: integer
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/GangMemberDetail"
+        createdAt:
+          type: string
+
+    GangInvite:
+      type: object
+      required: [inviteId, gangId, gangName, gangType, invitedBy, createdAt]
+      properties:
+        inviteId:
+          type: integer
+        gangId:
+          type: integer
+        gangName:
+          type: string
+        gangType:
+          type: string
+        invitedBy:
+          type: string
+        createdAt:
+          type: string
+
+    CreateGangInput:
+      type: object
+      required: [playerId, name, type]
+      properties:
+        playerId:
+          type: integer
+        name:
+          type: string
+          minLength: 2
+          maxLength: 30
+        type:
+          type: string
+
+    GangInviteInput:
+      type: object
+      required: [inviterId, targetPlayerId]
+      properties:
+        inviterId:
+          type: integer
+        targetPlayerId:
+          type: integer
+
+    RespondGangInviteInput:
+      type: object
+      required: [playerId, inviteId, accept]
+      properties:
+        playerId:
+          type: integer
+        inviteId:
+          type: integer
+        accept:
+          type: boolean
+
+    PlayerMission:
+      type: object
+      required: [id, type, title, description, requirementType, requirementCount, reward, rewardType, progress, completed, claimed, periodStart]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        requirementType:
+          type: string
+        requirementCount:
+          type: integer
+        reward:
+          type: number
+        rewardType:
+          type: string
+        progress:
+          type: integer
+        completed:
+          type: boolean
+        claimed:
+          type: boolean
+        periodStart:
+          type: string
+
+    ClaimMissionInput:
+      type: object
+      required: [playerId, missionId]
+      properties:
+        playerId:
+          type: integer
+        missionId:
+          type: integer
+
+    PendingPlayer:
+      type: object
+      required: [id, username, requestedAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        requestedAt:
+          type: string
+
+    AdminPendingPlayerInput:
+      type: object
+      required: [code, pendingId]
+      properties:
+        code:
+          type: string
+        pendingId:
+          type: integer
+
+    AdminPlayerFull:
+      type: object
+      required: [id, username, cash, bankBalance, xp, level, hasHacker, hasBankAccount, loanAmount, loanRepaid]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        cash:
+          type: number
+        bankBalance:
+          type: number
+        xp:
+          type: integer
+        level:
+          type: integer
+        hasHacker:
+          type: boolean
+        protectionUntil:
+          type: ["string", "null"]
+        hasBankAccount:
+          type: boolean
+        bankPassword:
+          type: string
+        loanAmount:
+          type: number
+        loanRepaid:
+          type: boolean
+        gangId:
+          type: ["integer", "null"]
+        gangName:
+          type: ["string", "null"]
+        gangType:
+          type: ["string", "null"]

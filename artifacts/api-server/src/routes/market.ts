@@ -22,7 +22,7 @@ async function ensureMarketSeeded() {
   }
 }
 
-const HOUR_MS = 60 * 60 * 1000;
+const HALF_HOUR_MS = 30 * 60 * 1000;
 const MIN_PRICE = 10;
 
 async function fluctuatePrices() {
@@ -58,8 +58,8 @@ async function fluctuatePrices() {
   }
 }
 
-setInterval(fluctuatePrices, HOUR_MS);
-logger.info({ interval: "1h" }, "Market price fluctuation timer started");
+setInterval(fluctuatePrices, HALF_HOUR_MS);
+logger.info({ interval: "30min" }, "Market price fluctuation timer started");
 
 // GET /game/market
 marketRouter.get("/", async (_req, res) => {

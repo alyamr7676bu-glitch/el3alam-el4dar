@@ -5,8 +5,11 @@ import {
   playerInvestmentsTable,
   marketPricesTable,
   gameEventsTable,
+  gangsTable,
+  gangMembersTable,
 } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { incrementMission } from "./missions.js";
 import {
   StealFromPlayerBody,
   FileCourtBody,
@@ -123,12 +126,29 @@ gameRouter.post("/steal", async (req, res) => {
     res.json(fail("الضحية ليس لديها ما يكفي من المال")); return;
   }
 
+  // Gang steal bonus: +25$ per gang level
+  let gangBonus = 0;
+  if (!isHackerThirdSteal && attacker.gangId) {
+    const gang = await db.select().from(gangsTable).where(eq(gangsTable.id, attacker.gangId)).then(r => r[0] ?? null);
+    if (gang && gang.type === "gang") {
+      const gangLevel = Math.floor(gang.xp / 500) + 1;
+      gangBonus = gangLevel * 25;
+    }
+  }
+  const finalStolenAmount = stolenAmount + gangBonus;
+
+  if (target.cash < finalStolenAmount) {
+    const partial = target.cash;
+    if (partial < 1) { res.json(fail("الضحية ليس لديها ما يكفي من المال")); return; }
+  }
+  const actualStolen = Math.min(finalStolenAmount, target.cash);
+
   const newXP = attacker.xp + STEAL_XP;
   const newLevel = getLevelFromXP(newXP);
 
   await db.update(playersTable)
     .set({
-      cash: attacker.cash + stolenAmount,
+      cash: attacker.cash + actualStolen,
       xp: newXP,
       level: newLevel,
       stealsUsedToday: attacker.stealsUsedToday + 1,
@@ -137,11 +157,14 @@ gameRouter.post("/steal", async (req, res) => {
     .where(eq(playersTable.id, attackerId));
 
   await db.update(playersTable)
-    .set({ cash: target.cash - stolenAmount, lastStolenBy: attackerId })
+    .set({ cash: target.cash - actualStolen, lastStolenBy: attackerId })
     .where(eq(playersTable.id, targetId));
 
+  await incrementMission(attackerId, "steal_success");
+
+  const bonusMsg = gangBonus > 0 ? ` (+${gangBonus}$ بونص عصابة)` : "";
   const updated = await getPlayer(attackerId);
-  res.json(ok(`سرقت ${stolenAmount}$ من ${target.username} بنجاح! +${STEAL_XP} XP`, await buildPlayerResponse(updated!)));
+  res.json(ok(`سرقت ${actualStolen}$${bonusMsg} من ${target.username} بنجاح! +${STEAL_XP} XP`, await buildPlayerResponse(updated!)));
 });
 
 // POST /game/court
@@ -179,6 +202,8 @@ gameRouter.post("/court", async (req, res) => {
     await db.update(playersTable)
       .set({ cash: Math.max(0, suspect.cash - stolenAmount) })
       .where(eq(playersTable.id, suspectId));
+
+    await incrementMission(plaintiffId, "court_success");
 
     const updated = await getPlayer(plaintiffId);
     res.json(ok(`نجحت! ${suspect.username} هو السارق. استرددت ${stolenAmount + COURT_REWARD}$ + ${COURT_XP} XP`, await buildPlayerResponse(updated!)));
@@ -248,6 +273,8 @@ gameRouter.post("/bank/deposit", async (req, res) => {
     .set({ cash: player.cash - total, bankBalance: newBalance })
     .where(eq(playersTable.id, playerId));
 
+  await incrementMission(playerId, "bank_deposit");
+
   const isProtected = !!(player.protectionUntil && new Date(player.protectionUntil) > new Date());
   await logEvent("bank", `${player.username} أودع ${isProtected ? "🔒" : amount + "$"} في البنك`, playerId);
 
@@ -299,7 +326,17 @@ gameRouter.post("/trade", async (req, res) => {
 
   if (player.cash < amount) { res.json(fail("ليس لديك هذا المبلغ")); return; }
 
-  const won = Math.random() < 0.5;
+  // Alliance trade bonus: +5% win chance per alliance level (max +25%)
+  let winChance = 0.5;
+  if (player.gangId) {
+    const gang = await db.select().from(gangsTable).where(eq(gangsTable.id, player.gangId)).then(r => r[0] ?? null);
+    if (gang && gang.type === "alliance") {
+      const allianceLevel = Math.floor(gang.xp / 500) + 1;
+      winChance = Math.min(0.75, 0.5 + allianceLevel * 0.05);
+    }
+  }
+
+  const won = Math.random() < winChance;
   const newCash = won ? player.cash + amount : player.cash - amount;
 
   await db.update(playersTable).set({ cash: newCash }).where(eq(playersTable.id, playerId));
@@ -309,6 +346,8 @@ gameRouter.post("/trade", async (req, res) => {
     : `${player.username} تداول ${amount}$ وخسر كل شيء`;
 
   await logEvent("trade", msg, playerId);
+  await incrementMission(playerId, "trade_any");
+  if (won) await incrementMission(playerId, "trade_win");
 
   const updated = await getPlayer(playerId);
   res.json(ok(won ? `تداول ناجح! ربحت ${amount}$` : `تداول فاشل! خسرت ${amount}$`, await buildPlayerResponse(updated!), { won }));
@@ -362,13 +401,8 @@ gameRouter.post("/invest/buy", async (req, res) => {
     });
   }
 
-  // Price increase on buy
-  const priceIncrease = market.currentPrice * 0.02 * quantity;
-  await db.update(marketPricesTable)
-    .set({ currentPrice: market.currentPrice + priceIncrease, updatedAt: new Date() })
-    .where(eq(marketPricesTable.assetKey, assetKey));
-
   await db.update(playersTable).set({ cash: player.cash - totalCost }).where(eq(playersTable.id, playerId));
+  await incrementMission(playerId, "invest_buy");
 
   const isProtectedBuy = !!(player.protectionUntil && new Date(player.protectionUntil) > new Date());
   await logEvent("invest", `${player.username} اشترى ${quantity}x ${market.name} بـ ${isProtectedBuy ? "🔒" : totalCost + "$"}`, playerId);
@@ -417,14 +451,8 @@ gameRouter.post("/invest/sell", async (req, res) => {
     .set({ quantity: newQty, updatedAt: new Date() })
     .where(eq(playerInvestmentsTable.id, existing.id));
 
-  // Price drops on sell
-  const priceDecrease = market.currentPrice * 0.02 * quantity;
-  const newPrice = Math.max(market.basePrice * 0.3, market.currentPrice - priceDecrease);
-  await db.update(marketPricesTable)
-    .set({ currentPrice: newPrice, updatedAt: new Date() })
-    .where(eq(marketPricesTable.assetKey, assetKey));
-
   await db.update(playersTable).set({ cash: player.cash + totalGain }).where(eq(playersTable.id, playerId));
+  await incrementMission(playerId, "invest_sell");
 
   const isProtectedSell = !!(player.protectionUntil && new Date(player.protectionUntil) > new Date());
   await logEvent("invest", `${player.username} باع ${quantity}x ${market.name} بـ ${isProtectedSell ? "🔒" : totalGain + "$"}`, playerId);
@@ -665,16 +693,38 @@ gameRouter.post("/hacker/bank-hack", async (req, res) => {
 // ── More password hints ───────────────────────────────────────────────────────
 
 function generatePasswordHint(password: string): string {
+  const digits = password.replace(/\D/g, "");
+  const letters = password.replace(/[^a-zA-Z]/g, "");
+  const specials = password.replace(/[a-zA-Z0-9]/g, "");
+  const upperCount = (password.match(/[A-Z]/g) || []).length;
+  const lowerCount = (password.match(/[a-z]/g) || []).length;
+  const digitCount = (password.match(/\d/g) || []).length;
+  const isAllDigits = /^\d+$/.test(password);
+  const isAllLetters = /^[a-zA-Z]+$/.test(password);
+  const sum = digits.split("").reduce((a, d) => a + parseInt(d), 0);
+  const mid = Math.floor(password.length / 2);
+
   const hints = [
-    `كلمة المرور تبدأ بحرف: "${password[0]}"`,
+    `كلمة المرور تبدأ بـ: "${password[0]}"`,
     `طول كلمة المرور: ${password.length} أحرف`,
-    `آخر حرف في كلمة المرور: "${password[password.length - 1]}"`,
-    `الحرف الأول والآخر يتشابهان: ${password[0] === password[password.length - 1] ? "نعم" : "لا"}`,
-    `كلمة المرور تحتوي على رقم: ${/\d/.test(password) ? "نعم" : "لا"}`,
-    `عدد الأحرف الكبيرة: ${(password.match(/[A-Z]/g) || []).length}`,
+    `آخر حرف: "${password[password.length - 1]}"`,
+    `الحرف الأول والآخر متشابهان: ${password[0] === password[password.length - 1] ? "نعم ✓" : "لا ✗"}`,
+    `تحتوي على أرقام: ${digitCount > 0 ? `نعم (${digitCount} رقم)` : "لا"}`,
+    `عدد الأحرف الكبيرة: ${upperCount}`,
+    `عدد الأحرف الصغيرة: ${lowerCount}`,
     `الحرف الثاني: "${password[1] || "—"}"`,
-    `كلمة المرور تحتوي على حرف مكرر: ${password.length !== new Set(password).size ? "نعم" : "لا"}`,
-    `نصف طول الكلمة: ${Math.floor(password.length / 2)} حرف`,
+    `تحتوي على حرف مكرر: ${password.length !== new Set(password).size ? "نعم ✓" : "لا ✗"}`,
+    `الأحرف الوسطى (حول المنتصف): "${password[mid] || "—"}"`,
+    `هي أرقام فقط: ${isAllDigits ? "نعم ✓" : "لا ✗"}`,
+    `هي أحرف فقط: ${isAllLetters ? "نعم ✓" : "لا ✗"}`,
+    `مجموع الأرقام فيها: ${sum > 0 ? sum : "لا أرقام"}`,
+    `تبدأ برقم: ${/^\d/.test(password) ? "نعم ✓" : "لا ✗"}`,
+    `تنتهي برقم: ${/\d$/.test(password) ? "نعم ✓" : "لا ✗"}`,
+    `أول حرفين: "${password.substring(0, 2)}"`,
+    `آخر حرفين: "${password.substring(password.length - 2)}"`,
+    `تحتوي على رمز خاص: ${specials.length > 0 ? `نعم (${specials.length} رمز)` : "لا"}`,
+    `عدد الأرقام الزوجية فيها: ${digits.split("").filter(d => parseInt(d) % 2 === 0).length}`,
+    `أكبر رقم فيها: ${digits.length > 0 ? Math.max(...digits.split("").map(Number)) : "لا أرقام"}`,
   ];
   return hints[Math.floor(Math.random() * hints.length)];
 }
@@ -772,6 +822,10 @@ gameRouter.post("/transfer", async (req, res) => {
   const sender = await getPlayer(senderId);
   const receiver = await getPlayer(receiverId);
   if (!sender || !receiver) { res.json(fail("أحد اللاعبين غير موجود")); return; }
+
+  // Block transfer if sender has unpaid loan
+  if (!sender.loanRepaid) { res.json(fail("ممنوع! لديك قرض غير مسدد. سدد قرضك أولاً قبل التحويل")); return; }
+
   if (sender.cash < amount) { res.json(fail("ليس لديك ما يكفي من المال")); return; }
 
   await db.update(playersTable).set({ cash: sender.cash - amount, lastActiveAt: new Date() }).where(eq(playersTable.id, senderId));
