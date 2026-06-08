@@ -65,6 +65,34 @@ async function ensureMissionsSeeded() {
   ]);
 }
 
+// Update weekly mission templates to current hard values (runs once at startup)
+const WEEKLY_HARD_VALUES: Record<string, { description: string; requirementCount: number; reward: number }> = {
+  "عصابة اللصوص":   { description: "اسرق بنجاح 7 مرات هذا الأسبوع",          requirementCount: 7,    reward: 300 },
+  "المحقق المميز":  { description: "اكتشف السارق 7 مرات هذا الأسبوع",         requirementCount: 7,    reward: 300 },
+  "المنافس":         { description: "شارك في 10 مسابقات هذا الأسبوع",          requirementCount: 10,   reward: 150 },
+  "بطل المسابقات":  { description: "افوز في 7 مسابقات هذا الأسبوع",           requirementCount: 7,    reward: 250 },
+  "التاجر الذكي":   { description: "تداول وانجح 15 مرة هذا الأسبوع",          requirementCount: 15,   reward: 200 },
+  "ملك التداول":    { description: "تداول 25 مرة هذا الأسبوع",                requirementCount: 25,   reward: 200 },
+  "المواظب":         { description: "كن أونلاين 30 ساعة هذا الأسبوع",          requirementCount: 1800, reward: 500 },
+  "المستثمر":        { description: "اشترِ 15 أصلاً من السوق هذا الأسبوع",     requirementCount: 15,   reward: 300 },
+  "البنكي المحترف": { description: "أودع في البنك 10 مرات هذا الأسبوع",       requirementCount: 10,   reward: 150 },
+};
+
+async function upgradeWeeklyMissions() {
+  const weeklies = await db.select().from(missionTemplatesTable)
+    .where(eq(missionTemplatesTable.type, "weekly"));
+
+  for (const row of weeklies) {
+    const target = WEEKLY_HARD_VALUES[row.title];
+    if (!target) continue;
+    if (row.requirementCount !== target.requirementCount || row.reward !== target.reward) {
+      await db.update(missionTemplatesTable)
+        .set({ requirementCount: target.requirementCount, reward: target.reward, description: target.description })
+        .where(eq(missionTemplatesTable.id, row.id));
+    }
+  }
+}
+
 // Assign 3 random missions of a given type to a player for the current period
 async function assignMissions(playerId: number, type: "daily" | "weekly") {
   const periodStart = type === "daily" ? getDayStart() : getWeekStart();
@@ -92,6 +120,8 @@ async function assignMissions(playerId: number, type: "daily" | "weekly") {
     await db.insert(playerMissionsTable).values({ playerId, templateId: t.id, progress: 0, periodStart });
   }
 }
+
+export { upgradeWeeklyMissions };
 
 // GET /game/missions/:playerId
 missionsRouter.get("/:playerId", async (req, res) => {

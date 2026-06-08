@@ -9,9 +9,11 @@ import { chatRouter } from "./chat";
 import { privateChatRouter } from "./privateChat";
 import { competitionsRouter } from "./competitions";
 import { gangsRouter } from "./gangs";
-import { missionsRouter } from "./missions";
+import { missionsRouter, upgradeWeeklyMissions } from "./missions";
 
 const router: IRouter = Router();
+
+upgradeWeeklyMissions().catch(() => {});
 
 router.use(healthRouter);
 router.use("/players", playersRouter);
