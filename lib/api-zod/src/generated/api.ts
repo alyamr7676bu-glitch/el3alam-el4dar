@@ -1893,6 +1893,7 @@ export const ListGangsResponseItem = zod.object({
   "xp": zod.number(),
   "level": zod.number(),
   "memberCount": zod.number(),
+  "imageUrl": zod.string().nullish(),
   "createdAt": zod.string()
 })
 export const ListGangsResponse = zod.array(ListGangsResponseItem)
@@ -2047,6 +2048,53 @@ export const RespondGangInviteResponse = zod.object({
 
 
 /**
+ * @summary Update gang/alliance image (leader only)
+ */
+export const UpdateGangImageBody = zod.object({
+  "playerId": zod.number(),
+  "imageUrl": zod.string().optional()
+})
+
+export const UpdateGangImageResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "player": zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "cash": zod.number(),
+  "bankBalance": zod.number(),
+  "xp": zod.number(),
+  "level": zod.number(),
+  "job": zod.string(),
+  "salary": zod.number(),
+  "hasHacker": zod.boolean(),
+  "hackerUntil": zod.string().nullable(),
+  "protectionUntil": zod.string().nullable(),
+  "balanceHidden": zod.boolean(),
+  "stealsUsedToday": zod.number(),
+  "lastSalaryAt": zod.string().nullable(),
+  "hasBankAccount": zod.boolean(),
+  "isOnline": zod.boolean(),
+  "hackerSuperStealsUsed": zod.number(),
+  "bankPassword": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "loanAmount": zod.number().optional(),
+  "loanTakenAt": zod.string().nullish(),
+  "loanRepaid": zod.boolean().optional(),
+  "hasLoanPenalty": zod.boolean().optional(),
+  "investments": zod.array(zod.object({
+  "assetKey": zod.string(),
+  "quantity": zod.number(),
+  "avgBuyPrice": zod.number()
+})).optional()
+}).optional(),
+  "data": zod.object({
+
+}).passthrough().optional()
+})
+
+
+/**
  * @summary Leave current gang/alliance
  */
 export const LeaveGangBody = zod.object({
@@ -2124,6 +2172,7 @@ export const GetGangResponse = zod.object({
   "xp": zod.number(),
   "level": zod.number(),
   "creatorId": zod.number(),
+  "imageUrl": zod.string().nullish(),
   "members": zod.array(zod.object({
   "playerId": zod.number(),
   "username": zod.string(),

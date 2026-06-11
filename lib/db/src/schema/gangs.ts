@@ -12,6 +12,7 @@ export const gangsTable = pgTable("gangs", {
   creatorId: integer("creator_id").notNull(),
   xp: integer("xp").notNull().default(0),
   level: integer("level").notNull().default(1),
+  imageUrl: text("image_url"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

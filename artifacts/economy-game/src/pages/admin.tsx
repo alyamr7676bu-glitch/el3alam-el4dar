@@ -586,6 +586,7 @@ function LeaderboardTab({ players }: any) {
             </div>
             <div className="flex-1 px-3">
               <div className="flex items-center gap-2 mb-1">
+                <span className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${player.isOnline ? "bg-green-400" : "bg-gray-600"}`} title={player.isOnline ? "أونلاين" : "أوفلاين"} />
                 <span className="font-bold text-sm">{player.username}</span>
                 {player.hasHacker && <Swords className="w-3.5 h-3.5 text-purple-500" />}
                 {player.protectionUntil && new Date(player.protectionUntil) > new Date() && (

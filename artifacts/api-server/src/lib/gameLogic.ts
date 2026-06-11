@@ -59,14 +59,68 @@ export const STEAL_XP         = 5;
 export const COURT_WRONG_FINE = 25;
 export const LOAN_CHANGE_PASSWORD_COST = 100;
 export const LOAN_MAX = 1000;
-export const LOAN_DAYS_UNTIL_PENALTY = 2;
+export const LOAN_DAYS_UNTIL_PENALTY = 7;
+
+// Cairo is UTC+2 always (Egypt abolished DST in 2011)
+const CAIRO_OFFSET_MS = 2 * 60 * 60 * 1000;
+
+export function toCairoDate(d: Date): Date {
+  return new Date(d.getTime() + CAIRO_OFFSET_MS);
+}
 
 export function isSameDay(a: Date, b: Date): boolean {
+  const ca = toCairoDate(a);
+  const cb = toCairoDate(b);
   return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth()    === b.getMonth()    &&
-    a.getDate()     === b.getDate()
+    ca.getUTCFullYear() === cb.getUTCFullYear() &&
+    ca.getUTCMonth()    === cb.getUTCMonth()    &&
+    ca.getUTCDate()     === cb.getUTCDate()
   );
+}
+
+// Returns start of current Cairo day as a UTC Date
+export function getCairoDayStart(): Date {
+  const now = new Date();
+  const cairo = toCairoDate(now);
+  // Midnight Cairo = cairo with time zeroed, then subtract offset back to UTC
+  const midnightCairo = new Date(Date.UTC(
+    cairo.getUTCFullYear(),
+    cairo.getUTCMonth(),
+    cairo.getUTCDate(),
+    0, 0, 0, 0
+  ));
+  return new Date(midnightCairo.getTime() - CAIRO_OFFSET_MS);
+}
+
+// Returns start of current Cairo week (Sunday midnight Cairo time) as UTC Date
+export function getCairoWeekStart(): Date {
+  const cairo = toCairoDate(new Date());
+  const day = cairo.getUTCDay(); // 0=Sun
+  const midnightCairo = new Date(Date.UTC(
+    cairo.getUTCFullYear(),
+    cairo.getUTCMonth(),
+    cairo.getUTCDate() - day,
+    0, 0, 0, 0
+  ));
+  return new Date(midnightCairo.getTime() - CAIRO_OFFSET_MS);
+}
+
+export function isSameWeek(a: Date, b: Date): boolean {
+  const wa = getCairoWeekStartOf(a);
+  const wb = getCairoWeekStartOf(b);
+  return wa.getTime() === wb.getTime();
+}
+
+function getCairoWeekStartOf(d: Date): Date {
+  const cairo = toCairoDate(d);
+  const day = cairo.getUTCDay();
+  const midnightCairo = new Date(Date.UTC(
+    cairo.getUTCFullYear(),
+    cairo.getUTCMonth(),
+    cairo.getUTCDate() - day,
+    0, 0, 0, 0
+  ));
+  return new Date(midnightCairo.getTime() - CAIRO_OFFSET_MS);
 }
 
 export function hasLoanPenalty(player: { loanRepaid: boolean; loanTakenAt: Date | string | null }): boolean {

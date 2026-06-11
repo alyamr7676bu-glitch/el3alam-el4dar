@@ -67,4 +67,5 @@ export * from './sendChatInput';
 export * from './stealInput';
 export * from './tradeInput';
 export * from './transferInput';
+export * from './updateGangImageInput';
 export * from './updateProfileInput';

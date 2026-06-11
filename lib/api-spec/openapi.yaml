@@ -1008,6 +1008,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/ActionResult"
 
+  /game/gangs/update-image:
+    post:
+      operationId: updateGangImage
+      tags: [game]
+      summary: Update gang/alliance image (leader only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGangImageInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
   /game/gangs/leave:
     post:
       operationId: leaveGang
@@ -1738,7 +1757,19 @@ components:
           type: integer
         memberCount:
           type: integer
+        imageUrl:
+          type: string
+          nullable: true
         createdAt:
+          type: string
+
+    UpdateGangImageInput:
+      type: object
+      required: [playerId]
+      properties:
+        playerId:
+          type: integer
+        imageUrl:
           type: string
 
     GangMemberDetail:
@@ -1770,6 +1801,9 @@ components:
           type: integer
         creatorId:
           type: integer
+        imageUrl:
+          type: string
+          nullable: true
         members:
           type: array
           items:

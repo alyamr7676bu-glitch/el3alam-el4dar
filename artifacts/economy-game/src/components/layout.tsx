@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Home, Store, Landmark, Trophy, MessageCircle, LogOut, User, ShieldAlert, Swords, Target } from "lucide-react";
+import { Home, Store, Landmark, Trophy, MessageCircle, LogOut, User, ShieldAlert, Swords, Target, Car } from "lucide-react";
 
 const navItems = [
   { href: "/game",        label: "الرئيسية",  icon: Home          },
@@ -9,6 +9,7 @@ const navItems = [
   { href: "/hacker",      label: "الهاكر",     icon: ShieldAlert   },
   { href: "/gangs",       label: "العصابات",   icon: Swords        },
   { href: "/missions",    label: "المهام",     icon: Target        },
+  { href: "/race",        label: "السباق",     icon: Car           },
   { href: "/leaderboard", label: "المتصدرون",  icon: Trophy        },
   { href: "/chat",        label: "الشات",      icon: MessageCircle },
   { href: "/profile",     label: "البروفايل",  icon: User          },
@@ -71,28 +72,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* ── Mobile bottom nav ── */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-card/95 backdrop-blur border-t border-border z-50">
-        <div className="flex items-stretch">
+        <div className="flex items-stretch overflow-x-auto">
           {navItems.map(({ href, label, icon: Icon }) => {
             const active = location === href;
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex-1 flex flex-col items-center justify-center gap-1 py-2 transition-colors ${
+                className={`flex-1 min-w-[52px] flex flex-col items-center justify-center gap-1 py-2 transition-colors ${
                   active ? "text-primary" : "text-muted-foreground"
                 }`}
               >
                 <Icon className="w-5 h-5" />
-                <span className="text-[10px] leading-none">{label}</span>
+                <span className="text-[9px] leading-none">{label}</span>
               </Link>
             );
           })}
           <button
             onClick={handleLogout}
-            className="flex-1 flex flex-col items-center justify-center gap-1 py-2 text-destructive"
+            className="flex-1 min-w-[52px] flex flex-col items-center justify-center gap-1 py-2 text-destructive"
           >
             <LogOut className="w-5 h-5" />
-            <span className="text-[10px] leading-none">خروج</span>
+            <span className="text-[9px] leading-none">خروج</span>
           </button>
         </div>
       </nav>

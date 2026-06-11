@@ -17,6 +17,7 @@ import ProfilePage from "@/pages/profile";
 import AdminPage from "@/pages/admin";
 import GangsPage from "@/pages/gangs";
 import MissionsPage from "@/pages/missions";
+import RacePage from "@/pages/race";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -66,6 +67,7 @@ function Router() {
       <Route path="/profile"><ProtectedRoute component={ProfilePage} /></Route>
       <Route path="/gangs"><ProtectedRoute component={GangsPage} /></Route>
       <Route path="/missions"><ProtectedRoute component={MissionsPage} /></Route>
+      <Route path="/race"><ProtectedRoute component={RacePage} /></Route>
 
       <Route component={NotFound} />
     </Switch>

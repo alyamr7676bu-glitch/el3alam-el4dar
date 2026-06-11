@@ -408,6 +408,7 @@ adminRouter.get("/players-full", async (req, res) => {
   const result = await Promise.all(players.map(async p => {
     const gangMember = p.gangId ? await db.select().from(gangMembersTable).where(eq(gangMembersTable.playerId, p.id)).then(r => r[0] ?? null) : null;
     const gang = p.gangId ? await db.select().from(gangsTable).where(eq(gangsTable.id, p.gangId)).then(r => r[0] ?? null) : null;
+    const isOnline = !!(p.lastActiveAt && new Date().getTime() - new Date(p.lastActiveAt).getTime() < 3 * 60 * 1000);
     return {
       id: p.id,
       username: p.username,
@@ -425,6 +426,8 @@ adminRouter.get("/players-full", async (req, res) => {
       gangId: p.gangId ?? null,
       gangName: gang?.name ?? null,
       gangType: gang?.type ?? null,
+      isOnline,
+      lastActiveAt: p.lastActiveAt?.toISOString() ?? null,
     };
   }));
   res.json(result);

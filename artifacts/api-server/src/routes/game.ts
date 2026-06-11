@@ -62,7 +62,7 @@ async function getPlayer(id: number) {
 
 function checkLoanPenalty(player: typeof playersTable.$inferSelect): string | null {
   if (hasLoanPenalty(player)) {
-    return "ممنوع! لديك قرض غير مسدد منذ يومين. يمكنك السحب من البنك فقط حتى تسدد القرض";
+    return "ممنوع! لديك قرض غير مسدد منذ أسبوع. يمكنك السحب من البنك فقط حتى تسدد القرض";
   }
   return null;
 }
@@ -94,9 +94,7 @@ gameRouter.post("/steal", async (req, res) => {
   const target   = await getPlayer(targetId);
   if (!attacker || !target) { res.json(fail("لاعب غير موجود")); return; }
 
-  const penaltyMsg = checkLoanPenalty(attacker);
-  if (penaltyMsg) { res.json(fail(penaltyMsg)); return; }
-
+  // Steal is allowed even with loan penalty
   await resetStealsIfNewDay(attacker);
   const hackerActive = !!(attacker.hackerUntil && new Date(attacker.hackerUntil) > new Date());
   const maxSteals = hackerActive ? 3 : 1;

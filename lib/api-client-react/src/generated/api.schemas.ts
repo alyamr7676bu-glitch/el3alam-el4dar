@@ -331,7 +331,13 @@ export interface Gang {
   xp: number;
   level: number;
   memberCount: number;
+  imageUrl?: string | null;
   createdAt: string;
+}
+
+export interface UpdateGangImageInput {
+  playerId: number;
+  imageUrl?: string;
 }
 
 export interface GangMemberDetail {
@@ -348,6 +354,7 @@ export interface GangDetail {
   xp: number;
   level: number;
   creatorId: number;
+  imageUrl?: string | null;
   members: GangMemberDetail[];
   createdAt: string;
 }

@@ -78,6 +78,7 @@ import type {
   StealInput,
   TradeInput,
   TransferInput,
+  UpdateGangImageInput,
   UpdateProfileInput
 } from './api.schemas';
 
@@ -3954,6 +3955,77 @@ export const useRespondGangInvite = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getRespondGangInviteMutationOptions(options));
+    }
+
+export const getUpdateGangImageUrl = () => {
+
+
+
+
+  return `/api/game/gangs/update-image`
+}
+
+/**
+ * @summary Update gang/alliance image (leader only)
+ */
+export const updateGangImage = async (updateGangImageInput: UpdateGangImageInput, options?: RequestInit): Promise<ActionResult> => {
+
+  return customFetch<ActionResult>(getUpdateGangImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updateGangImageInput,)
+  }
+);}
+
+
+
+
+export const getUpdateGangImageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGangImage>>, TError,{data: BodyType<UpdateGangImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateGangImage>>, TError,{data: BodyType<UpdateGangImageInput>}, TContext> => {
+
+const mutationKey = ['updateGangImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateGangImage>>, {data: BodyType<UpdateGangImageInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateGangImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateGangImageMutationResult = NonNullable<Awaited<ReturnType<typeof updateGangImage>>>
+    export type UpdateGangImageMutationBody = BodyType<UpdateGangImageInput>
+    export type UpdateGangImageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update gang/alliance image (leader only)
+ */
+export const useUpdateGangImage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGangImage>>, TError,{data: BodyType<UpdateGangImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateGangImage>>,
+        TError,
+        {data: BodyType<UpdateGangImageInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateGangImageMutationOptions(options));
     }
 
 export const getLeaveGangUrl = () => {

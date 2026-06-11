@@ -14,6 +14,7 @@ export interface GangDetail {
   xp: number;
   level: number;
   creatorId: number;
+  imageUrl?: string | null;
   members: GangMemberDetail[];
   createdAt: string;
 }

@@ -13,5 +13,6 @@ export interface Gang {
   xp: number;
   level: number;
   memberCount: number;
+  imageUrl?: string | null;
   createdAt: string;
 }

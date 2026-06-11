@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import {
   useListGangs, useGetGang, useGetGangInvites,
   useCreateGang, useInviteToGang, useRespondGangInvite, useLeaveGang, useListPlayers,
+  useUpdateGangImage,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,9 @@ export default function GangsPage() {
   const inviteToGang = useInviteToGang();
   const respondInvite = useRespondGangInvite();
   const leaveGang = useLeaveGang();
+  const updateGangImage = useUpdateGangImage();
+
+  const [gangImageUrl, setGangImageUrl] = useState("");
 
   const me = players.find((p: any) => p.id === playerId);
   const myGangId = (me as any)?.gangId ?? null;
@@ -153,6 +157,13 @@ export default function GangsPage() {
               <span className="flex items-center gap-1"><Star className="w-3 h-3" /> {(myGang as any).xp} XP</span>
             </div>
 
+            {/* Gang image */}
+            {(myGang as any)?.imageUrl && (
+              <div className="mt-3">
+                <img src={(myGang as any).imageUrl} alt="" className="w-full max-h-32 object-cover rounded-xl border border-border/40" />
+              </div>
+            )}
+
             {/* Invite section */}
             <div className="mt-3 pt-3 border-t border-border/30">
               <div className="flex items-center gap-2 mb-1.5">
@@ -177,6 +188,38 @@ export default function GangsPage() {
                 </Button>
               </div>
             </div>
+
+            {/* Leader: update gang image */}
+            {(gangs as any[]).find((g: any) => g.id === myGangId) && (() => {
+              const myMemberDetail = (gangDetail as any)?.members?.find((m: any) => m.playerId === playerId);
+              if (myMemberDetail?.role !== "leader") return null;
+              return (
+                <div className="mt-3 pt-3 border-t border-border/30 space-y-2">
+                  <div className="text-xs font-bold text-muted-foreground">🖼️ تحديث صورة العصابة (القائد فقط)</div>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="رابط الصورة..."
+                      value={gangImageUrl}
+                      onChange={e => setGangImageUrl(e.target.value)}
+                      className="h-8 text-sm flex-1"
+                    />
+                    <Button
+                      size="sm"
+                      className="h-8 px-3"
+                      disabled={updateGangImage.isPending}
+                      onClick={() => {
+                        updateGangImage.mutate(
+                          { data: { playerId: playerId!, imageUrl: gangImageUrl.trim() } },
+                          { onSuccess: r => { showResult(r); setGangImageUrl(""); refetchDetail(); refetchGangs(); }, onError: () => toast({ title: "خطأ", variant: "destructive" }) }
+                        );
+                      }}
+                    >
+                      حفظ
+                    </Button>
+                  </div>
+                </div>
+              );
+            })()}
           </CardContent>
         </Card>
       )}
@@ -228,7 +271,10 @@ export default function GangsPage() {
               onClick={() => { setSelectedGangId(gang.id); setView("detail"); }}
             >
               <div className="flex items-center gap-2">
-                {typeIcon(gang.type)}
+                {gang.imageUrl
+                  ? <img src={gang.imageUrl} alt="" className="w-8 h-8 rounded-full object-cover border border-border/40 shrink-0" />
+                  : typeIcon(gang.type)
+                }
                 <div>
                   <div className="font-bold text-sm flex items-center gap-1.5">
                     {gang.name}
@@ -255,7 +301,10 @@ export default function GangsPage() {
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                {typeIcon((gangDetail as any).type)}
+                {(gangDetail as any).imageUrl
+                  ? <img src={(gangDetail as any).imageUrl} alt="" className="w-10 h-10 rounded-full object-cover border border-border/40 shrink-0" />
+                  : typeIcon((gangDetail as any).type)
+                }
                 <span className="font-black text-lg">{(gangDetail as any).name}</span>
                 <Badge variant="secondary">مستوى {(gangDetail as any).level}</Badge>
               </div>

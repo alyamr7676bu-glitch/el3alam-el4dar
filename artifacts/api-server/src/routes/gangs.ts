@@ -36,6 +36,7 @@ gangsRouter.get("/", async (_req, res) => {
       xp: g.xp,
       level: getLevelFromXP(g.xp),
       memberCount: members.length,
+      imageUrl: g.imageUrl ?? null,
       createdAt: g.createdAt.toISOString(),
     };
   }));
@@ -61,6 +62,7 @@ gangsRouter.get("/:gangId", async (req, res) => {
     xp: gang.xp,
     level: getLevelFromXP(gang.xp),
     creatorId: gang.creatorId,
+    imageUrl: gang.imageUrl ?? null,
     members: memberProfiles,
     createdAt: gang.createdAt.toISOString(),
   });
@@ -182,6 +184,23 @@ gangsRouter.post("/leave", async (req, res) => {
   }
 
   res.json({ success: true, message: `غادرت "${gang.name}"` });
+});
+
+// POST /game/gangs/update-image
+gangsRouter.post("/update-image", async (req, res) => {
+  const { playerId, imageUrl } = req.body;
+  if (!playerId) { res.status(400).json({ success: false, message: "بيانات غير صحيحة" }); return; }
+
+  const player = await db.select().from(playersTable).where(eq(playersTable.id, playerId)).then(r => r[0] ?? null);
+  if (!player || !player.gangId) { res.json({ success: false, message: "أنت لست في عصابة/تحالف" }); return; }
+
+  const member = await db.select().from(gangMembersTable)
+    .where(and(eq(gangMembersTable.gangId, player.gangId), eq(gangMembersTable.playerId, playerId)))
+    .then(r => r[0] ?? null);
+  if (!member || member.role !== "leader") { res.json({ success: false, message: "فقط القائد يمكنه تعديل صورة العصابة" }); return; }
+
+  await db.update(gangsTable).set({ imageUrl: imageUrl?.trim() || null }).where(eq(gangsTable.id, player.gangId));
+  res.json({ success: true, message: "تم تحديث صورة العصابة!" });
 });
 
 // GET /game/gangs/invites/:playerId - pending invites for a player
