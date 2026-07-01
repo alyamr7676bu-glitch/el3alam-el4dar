@@ -35,3 +35,5 @@ externalPort = 3000
 [userenv.shared]
 PORT = "18175"
 BASE_PATH = "/"
+
+[nix]
